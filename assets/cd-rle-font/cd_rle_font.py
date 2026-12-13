@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 
 # ------------------------------------------------------------
@@ -27,7 +26,7 @@
 
 import argparse
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageChops
 
 
 GLYPH_HEIGHT = 40
@@ -604,6 +603,49 @@ def generate_preview(glyphs, filename):
 
 
 # ------------------------------------------------------------
+# Verify saved preview against the monochrome source image.
+# Preserve original vertical coordinates and check blank spacing.
+# ------------------------------------------------------------
+
+def verify_preview(source, glyphs, filename):
+    regions = find_glyph_regions(source)
+    if len(glyphs) != len(regions) + 1:
+        raise RuntimeError("Unexpected glyph count")
+
+    expected_width = sum(g["width"] for g in glyphs)
+    with Image.open(filename) as saved:
+        preview = saved.convert("1", dither=0)
+
+    if preview.size != (expected_width, GLYPH_HEIGHT):
+        raise RuntimeError(f"Invalid preview dimensions: {preview.size}")
+
+    dst_x = 0
+    for glyph, (start, end) in zip(glyphs, regions):
+        width = end - start
+        if glyph["bitmap_width"] != width:
+            raise RuntimeError(f"Width mismatch for {glyph['char']!r}")
+
+        expected = Image.new("1", (glyph["width"], GLYPH_HEIGHT))
+        expected.paste(source.crop((start, 0, end, GLYPH_HEIGHT)), (0, 0))
+        actual = preview.crop((dst_x, 0, dst_x + glyph["width"], GLYPH_HEIGHT))
+        bbox = ImageChops.logical_xor(expected, actual).getbbox()
+        if bbox is not None:
+            raise RuntimeError(
+                f"Pixel verification failed for glyph {glyph['char']!r}: "
+                f"difference at {bbox} (glyph-local coordinates)"
+            )
+        dst_x += glyph["width"]
+
+    space = glyphs[-1]
+    if space["char"] != " " or preview.crop(
+        (dst_x, 0, expected_width, GLYPH_HEIGHT)
+    ).getbbox() is not None:
+        raise RuntimeError("Invalid space glyph")
+
+    print(f"Pixel verification passed: {len(regions)} source glyphs + space")
+
+
+# ------------------------------------------------------------
 # Print compression statistics
 # ------------------------------------------------------------
 
@@ -839,6 +881,8 @@ def main():
             glyphs,
             args.preview
         )
+
+        verify_preview(image, glyphs, args.preview)
 
         print(f"Generated: {args.preview}")
 

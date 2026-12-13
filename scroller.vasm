@@ -17,6 +17,7 @@ fnt_p:
 fnt_p_l:        ds.b    1
 fnt_p_h:        ds.b    1
 columns_left:   ds.b    1
+pixel_cnt:      ds.b    1
 column_char_bfr: ds.b   40
 
                 section code,text
@@ -60,6 +61,7 @@ start::
                 endr
                 lda #$00
                 sta columns_left
+                sta pixel_cnt
                 lda #<glyph_upper_A
                 sta g_pkg_l
                 lda #>glyph_upper_A
@@ -89,23 +91,13 @@ scroll:         lda scr_cnt
                 sta scr_cnt
                 bcc *+3
                 rts
-                ldx #0
-                clc
-.mv_txt:                
-                lda $0401,x
-                sta $0400,x
-                rept 4
-                    adc #1
-                    sta $0428+(REPTN*$28),x
-                endr
-                inx 
-                cpx #$27
-                bne .mv_txt
-
-                lda columns_left
-                beq bla
-                jmp process_glyphs
-bla:
+                rept 8
+                    jsr get_column
+                    jsr write_column
+                endr                          
+                rts
+; ------------------------------------------------------                
+get_next_text:
                 ldy #0
                 sty repeat_cnt
                 rept 5
@@ -132,35 +124,14 @@ bla:
                 inc txt_p_l
                 bne *+4
                 inc txt_p_h
-
-process_glyphs:
-                rept 8
-                    jsr get_column
-                    jsr write_column
-                endr                          
-
-                ldx txt_num
-                lda font_offs_l,x
-                sta fnt_p_l
-                lda font_offs_h,x
-                sta fnt_p_h
-
-                jsr write_to_font
-
-                ldy txt_num
-                rept 5
-                    sty $0427+(REPTN*$28)
-                    iny
-                endr
-                cpy #250
-                bcc *+4
-                ldy #0
-                sty txt_num
                 rts
+; ------------------------------------------------------                
 get_column:     
                 lda columns_left
-                bne *+3
-                rts
+                bne *+5
+
+                jsr get_next_text
+
                 dec columns_left
 
                 lda repeat_cnt
@@ -181,6 +152,7 @@ get_column:
                 lda control
                 sta repeat_cnt
                 rts
+; ------------------------------------------------------                
 get_byte:
                 ldy #0
                 lda (g_pkg),y
@@ -188,6 +160,7 @@ get_byte:
                 bne *+4
                 inc g_pkg_h
                 rts
+; ------------------------------------------------------                
 write_column:
                 rept 5
 
@@ -200,8 +173,33 @@ BLOCK           set REPTN
                         rol column_char_bfr+REPTN+(BLOCK*8)
                     endr
                 endr
+                inc pixel_cnt
+                lda pixel_cnt
+                and #7
+                beq write_to_font
                 rts
+; ------------------------------------------------------                
 write_to_font:
+
+                ldx #0
+                clc
+.mv_txt:                
+                lda $0401,x
+                sta $0400,x
+                rept 4
+                    adc #1
+                    sta $0428+(REPTN*$28),x
+                endr
+                inx 
+                cpx #$27
+                bne .mv_txt
+
+                ldx txt_num
+                lda font_offs_l,x
+                sta fnt_p_l
+                lda font_offs_h,x
+                sta fnt_p_h
+
                 ldy #0
                 rept 40
                     lda column_char_bfr+REPTN
@@ -210,6 +208,17 @@ write_to_font:
                         iny
                     ENDIF
                 endr
+
+                ldy txt_num
+                rept 5
+                    sty $0427+(REPTN*$28)
+                    iny
+                endr
+                cpy #250
+                bcc *+4
+                ldy #0
+                sty txt_num
+
                 rts
 font_offs_l:
                 rept 256
