@@ -1,0 +1,225 @@
+font_base = $0800
+
+    zero
+reserved:       ds.w    1
+scr_cnt:        ds.b    1
+txt_p:
+txt_p_l:        ds.b    1
+txt_p_h:        ds.b    1
+txt_num:        ds.b    1
+column_bfr:     ds.b    5
+repeat_cnt:     ds.b    1
+control:        ds.b    1
+g_pkg:
+g_pkg_l:        ds.b    1
+g_pkg_h:        ds.b    1
+fnt_p:
+fnt_p_l:        ds.b    1
+fnt_p_h:        ds.b    1
+columns_left:   ds.b    1
+column_char_bfr: ds.b   40
+
+                section code,text
+start::
+                sei
+
+                jsr $e544
+                sei
+                ldx #$ff
+                txs
+                lda #$35
+                sta $01
+                lda #$7f
+                sta $dc0d
+                sta $dd0d
+                bit $dc0d
+                bit $dd0d
+                lda #$0f
+                sta $d019
+                lda #$01
+                sta $d01a
+                lda #<trap
+                sta $fffe
+                lda #>trap
+                sta $ffff
+                lda #<trap
+                sta $fffa
+                sta $fffc
+                lda #>trap
+                sta $fffb
+                sta $fffd
+
+                lda #0
+                sta $d020
+                sta $d021
+                sta txt_num
+                sta scr_cnt
+                sta repeat_cnt
+                rept 5
+                    sta column_bfr+REPTN
+                endr
+                lda #$00
+                sta columns_left
+                lda #<glyph_upper_A
+                sta g_pkg_l
+                lda #>glyph_upper_A
+                sta g_pkg_h
+                lda #<scroll_text
+                sta txt_p_l
+                lda #>scroll_text
+                sta txt_p_h                
+                lda #$12
+                sta $d018
+main:                
+                lda #$70
+                cmp $d012
+                bne *-3
+                dec $d020
+                jsr scroll
+                inc $d020
+                lda scr_cnt
+                sta $d016
+                jmp main
+trap:           rti                
+; ------------------------------------------------------
+scroll:         lda scr_cnt
+                sec
+                sbc #1
+                and #7
+                sta scr_cnt
+                bcc *+3
+                rts
+                ldx #0
+                clc
+.mv_txt:                
+                lda $0401,x
+                sta $0400,x
+                rept 4
+                    adc #1
+                    sta $0428+(REPTN*$28),x
+                endr
+                inx 
+                cpx #$27
+                bne .mv_txt
+
+                lda columns_left
+                beq bla
+                jmp process_glyphs
+bla:
+                ldy #0
+                sty repeat_cnt
+                rept 5
+                    sty column_bfr+REPTN
+                endr
+.get_new:              
+                lda (txt_p),y
+                cmp #$ff
+                bne .text_decode
+                lda #<scroll_text
+                sta txt_p_l
+                lda #>scroll_text
+                sta txt_p_h
+                jmp .get_new
+.text_decode:                
+                tax
+                lda glyph_ptr_lo,x
+                sta g_pkg_l
+                lda glyph_ptr_hi,x
+                sta g_pkg_h
+                lda glyph_width,x
+                sta columns_left
+
+                inc txt_p_l
+                bne *+4
+                inc txt_p_h
+
+process_glyphs:
+                rept 8
+                    jsr get_column
+                    jsr write_column
+                endr                          
+
+                ldx txt_num
+                lda font_offs_l,x
+                sta fnt_p_l
+                lda font_offs_h,x
+                sta fnt_p_h
+
+                jsr write_to_font
+
+                ldy txt_num
+                rept 5
+                    sty $0427+(REPTN*$28)
+                    iny
+                endr
+                cpy #250
+                bcc *+4
+                ldy #0
+                sty txt_num
+                rts
+get_column:     
+                lda columns_left
+                bne *+3
+                rts
+                dec columns_left
+
+                lda repeat_cnt
+                beq .decode
+                dec repeat_cnt
+                rts
+.decode:
+                jsr get_byte
+                sta control
+
+                rept 5
+                    lsr control
+                    bcc *+7
+                    jsr get_byte
+                    sta column_bfr+REPTN
+                endr
+
+                lda control
+                sta repeat_cnt
+                rts
+get_byte:
+                ldy #0
+                lda (g_pkg),y
+                inc g_pkg_l
+                bne *+4
+                inc g_pkg_h
+                rts
+write_column:
+                rept 5
+
+BLOCK           set REPTN
+
+                    lda column_bfr+BLOCK
+
+                    rept 8
+                        asl
+                        rol column_char_bfr+REPTN+(BLOCK*8)
+                    endr
+                endr
+                rts
+write_to_font:
+                ldy #0
+                rept 40
+                    lda column_char_bfr+REPTN
+                    sta (fnt_p),y
+                    IF REPTN < 39
+                        iny
+                    ENDIF
+                endr
+                rts
+font_offs_l:
+                rept 256
+                    dc.b <(font_base+REPTN*8)
+                endr
+font_offs_h:
+                rept 256
+                    dc.b >(font_base+REPTN*8)
+                endr
+
+                include "font.inc"                
+scroll_text:
+                incbin "build/scrolltext.bin"

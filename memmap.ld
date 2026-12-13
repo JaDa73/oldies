@@ -8,10 +8,10 @@ MEMORY
 SECTIONS
 {   
     .zp             0x0000 (NOLOAD)     :   {   *(zero) 
-                                                *(.zero)        
-                                                *(lzss_vars)    } > ZP
-    .code           0x0810              :   {   *(code)     
-                                                *(lzss)         } > RAM
-    .packed         0x6000              :   {   *(packed)       } > RAM
+                                                *(.zero)        } > ZP
+    .gfxscr         0x0800              :   {   *(gfxscr)       } > RAM
+    .gfxcol         0x0c00              :   {   *(gfxcol)       } > RAM
+    .code           0x1000              :   {   *(code)         } > RAM
+    .gfxmap         0x2000              :   {   *(gfxmap)       } > RAM
 }
 ENTRY(start)

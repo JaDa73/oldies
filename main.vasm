@@ -1,0 +1,232 @@
+    zero
+reserved:       ds.w    1
+irq_num:        ds.b    1
+irq_ptr:
+irq_ptr_l:      ds.b    1
+irq_ptr_h:      ds.b    1
+irq_ptr_t:
+irq_ptr_t_l:    ds.b    1
+irq_ptr_t_h:    ds.b    1
+
+            section gfxmap,DATA
+bmap:
+            incbin "build/320x200.prg",2,8000
+
+            section gfxscr,DATA
+smap:
+            incbin "build/320x200.prg",8002,1000
+
+            section gfxcol,DATA
+cmap:
+            incbin "build/320x200.prg",9002,1000
+
+            section code,text
+start::
+            jsr $e544
+            sei
+            ldx #$ff
+            txs
+            lda #$35
+            sta $01
+            jsr setup
+            lda #$7f
+            sta $dc0d
+            sta $dd0d
+            bit $dc0d
+            bit $dd0d
+            lda #$0f
+            sta $d019
+            lda #$01
+            sta $d01a
+            lda #<irq
+            sta $fffe
+            lda #>irq
+            sta $ffff
+            lda #<trap
+            sta $fffa
+            sta $fffc
+            lda #>trap
+            sta $fffb
+            sta $fffd
+            lda #<r_irq_ack
+            sta irq_ptr_l
+            lda #>r_irq_ack
+            sta irq_ptr_h
+            lda #$8b
+            sta $d011
+            lda #$00
+            sta $d012
+            cli
+            jmp *
+trap:       rti
+; -------------------------------------------------------------                      
+irq:
+            pha
+            txa
+            pha
+            tya 
+            pha
+            jmp (irq_ptr)
+r_irq_ack:
+            ldx irq_num
+            lda irq_list+1,x
+            cmp #$ff
+            bne *+4
+            ldx #0
+            lda irq_list,x
+            sta irq_ptr_l
+            inx
+            lda irq_list,x
+            sta irq_ptr_h
+            inx
+            lda irq_list,x
+            sta $d012
+            inx 
+            lda irq_list,x
+            sta irq_ptr_t_l
+            inx
+            lda irq_list,x
+            sta irq_ptr_t_h
+            inx
+            stx irq_num
+            lda $d011
+            and #$3f
+            sta $d011
+            lda #<irq
+            sta $fffe
+            lda #>irq
+            sta $ffff            
+            lda #$01
+            sta $d019
+            pla 
+            tay 
+            pla 
+            tax
+            pla 
+            rti
+r_irq_t0:   
+            tsx
+            lda #<r_irq_t1
+            sta $fffe
+            lda #>r_irq_t1
+            sta $ffff
+            inc $d012
+            lda #$01
+            sta $d019
+            cli
+            nop
+            nop
+            nop
+            nop 
+            nop
+r_irq_t1: 
+            txs
+            lda $d012
+            ldx #$08
+            dex
+            bne *-1
+            bit $ea
+            cmp $d012
+            beq *+2
+            jmp (irq_ptr_t)
+
+; struct {
+;   uint8 6502_$fffe
+;   uint8 6502_$ffff
+;   uint8 raster_trigger_lsb
+;   uint8 raster_trigger_msb
+;   uint8 raster_fn_low
+;   uint9 raster_fn_high
+; } irq_list[];
+
+irq_list:   dc.b <r_irq_t0, >r_irq_t0, $a0, <hand_sb_0, >hand_sb_0
+            dc.b <r_irq_t0, >r_irq_t0, $c0, <scroll_sb_0, >scroll_sb_0
+            dc.b <r_irq_t0, >r_irq_t0, $e8, <temp, >temp
+            dc.b $ff, $ff, $ff
+; -------------------------------------------------------------
+hand_sb_0:       
+            inc $d024
+            jmp r_irq_ack
+; -------------------------------------------------------------     
+scroll_sb_0: 
+            lda #$1b
+            sta $d011
+            lda #$15
+            sta $d018
+            jmp r_irq_ack
+; -------------------------------------------------------------     
+temp:       lda #$3b
+            sta $d011
+            lda #$18
+            sta $d018
+            jmp r_irq_ack
+; -------------------------------------------------------------     
+setup:
+            ldx #2
+            lda #0
+            sta $d011
+.set_0:     sta 0,x
+            inx 
+            bne .set_0
+
+            ldx #0
+            lda #$00
+.loop:            
+            rept 4
+                lda cmap+(REPTN*250),x
+                sta $d800+(REPTN*250),x
+                lda #$00
+                sta cmap+(REPTN*250),x
+                lda smap+(REPTN*250),x
+                sta $0400+(REPTN*250),x
+                lda #$00
+                sta smap+(REPTN*250),x
+            endr
+            inx 
+            cpx #250
+            bne .loop
+            ldx #0
+            lda #$00
+.clr:       sta $0200,x
+            sta $0300,x
+            inx 
+            bne .clr
+            lda #$d8
+            sta $d016
+            lda #$18
+            sta $d018
+            lda #$00
+            sta $d020
+            sta $d021
+            lda #$ff
+            sta $d015
+            lda #$c2
+            sta $d009
+            sta $d00b
+            sta $d00d
+            sta $d00f
+            lda #$18
+            sta $d008
+            sta $d00a
+            sta $d00c
+            sta $d00e
+            lda #$f0
+            sta $d017
+            lda #$08
+            sta $07fc
+            sta $07fd
+            sta $07fe
+            sta $07ff
+            ldx #0
+            lda #$ff
+.spr:       sta $0200,x
+            inx 
+            cpx #20*3
+            bne .spr
+            ldx #0
+            lda #$20
+.scr:       sta $06d0,x
+            inx
+            cpx #200
+            bne .scr
+            rts
