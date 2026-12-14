@@ -69,10 +69,10 @@ start::
                 lda #<scroll_text
                 sta txt_p_l
                 lda #>scroll_text
-                sta txt_p_h                
+                sta txt_p_h
                 lda #$12
                 sta $d018
-main:                
+main:
                 lda #$70
                 cmp $d012
                 bne *-3
@@ -82,28 +82,27 @@ main:
                 lda scr_cnt
                 sta $d016
                 jmp main
-trap:           rti                
+trap:           rti
 ; ------------------------------------------------------
 scroll:         lda scr_cnt
                 sec
                 sbc #1
                 and #7
                 sta scr_cnt
-                bcc *+3
-                rts
+                bcs wait_delay
                 rept 8
                     jsr get_column
                     jsr write_column
-                endr                          
-                rts
-; ------------------------------------------------------                
+                endr
+wait_delay:     rts
+; ------------------------------------------------------
 get_next_text:
                 ldy #0
                 sty repeat_cnt
                 rept 5
                     sty column_bfr+REPTN
                 endr
-.get_new:              
+.get_new:
                 lda (txt_p),y
                 cmp #$ff
                 bne .text_decode
@@ -112,7 +111,7 @@ get_next_text:
                 lda #>scroll_text
                 sta txt_p_h
                 jmp .get_new
-.text_decode:                
+.text_decode:
                 tax
                 lda glyph_ptr_lo,x
                 sta g_pkg_l
@@ -125,8 +124,8 @@ get_next_text:
                 bne *+4
                 inc txt_p_h
                 rts
-; ------------------------------------------------------                
-get_column:     
+; ------------------------------------------------------
+get_column:
                 lda columns_left
                 bne *+5
 
@@ -152,7 +151,7 @@ get_column:
                 lda control
                 sta repeat_cnt
                 rts
-; ------------------------------------------------------                
+; ------------------------------------------------------
 get_byte:
                 ldy #0
                 lda (g_pkg),y
@@ -160,10 +159,9 @@ get_byte:
                 bne *+4
                 inc g_pkg_h
                 rts
-; ------------------------------------------------------                
+; ------------------------------------------------------
 write_column:
                 rept 5
-
 BLOCK           set REPTN
 
                     lda column_bfr+BLOCK
@@ -178,19 +176,18 @@ BLOCK           set REPTN
                 and #7
                 beq write_to_font
                 rts
-; ------------------------------------------------------                
+; ------------------------------------------------------
 write_to_font:
-
                 ldx #0
                 clc
-.mv_txt:                
+.mv_txt:
                 lda $0401,x
                 sta $0400,x
                 rept 4
                     adc #1
                     sta $0428+(REPTN*$28),x
                 endr
-                inx 
+                inx
                 cpx #$27
                 bne .mv_txt
 
@@ -214,11 +211,10 @@ write_to_font:
                     sty $0427+(REPTN*$28)
                     iny
                 endr
-                cpy #250
-                bcc *+4
-                ldy #0
-                sty txt_num
-
+                tya
+                cmp #255
+                adc #0
+                sta txt_num
                 rts
 font_offs_l:
                 rept 256
@@ -229,6 +225,6 @@ font_offs_h:
                     dc.b >(font_base+REPTN*8)
                 endr
 
-                include "font.inc"                
+                include "font.inc"
 scroll_text:
                 incbin "build/scrolltext.bin"

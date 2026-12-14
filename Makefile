@@ -1,15 +1,19 @@
 OUT	+= $(PRG)
 
-KLA				= $(BUILDDIR)/320x200.prg
-PNG				= $(PWD)/assets/png/og2-320x200.png
+KLA				:= $(BUILDDIR)/320x200.prg
+PNG				:= $(PWD)/assets/png/og2-320x200.png
 AWK             := awk
 SCROLLTEXT_SRC  := $(PWD)/assets/scrolltext/scrolltext.txt
 SCROLLTEXT_AWK  := $(PWD)/text-glyph.awk
 SCROLLTEXT_BIN  := build/scrolltext.bin
+SID_INC 		= $(INCDIR)/sid.inc
+SID_BIN 		= $(BUILDDIR)/sid.bin
+SID_SID 		= $(PWD)/assets/sng/Old_Molly_V100.sid
 
 .PHONY: all
 all: $(PRG)
 
+$(eval $(call SID_EXTRACT,$(SID_INC),$(SID_BIN),$(SID_SID)))
 
 $(SCROLLTEXT_BIN): $(SCROLLTEXT_SRC) $(SCROLLTEXT_AWK)
 	@mkdir -p $(@D)
@@ -18,11 +22,11 @@ $(SCROLLTEXT_BIN): $(SCROLLTEXT_SRC) $(SCROLLTEXT_AWK)
 $(KLA): $(PNG) | $(BUILDDIR)
 	$(TOOLS)/png2prg -o $@ $<
 
-$(BIN): $(PWD)/scroller.vasm $(KLA) $(SCROLLTEXT_BIN) | $(BUILDDIR) $(INCDIR)
+$(BIN): $(PWD)/main.vasm $(KLA) $(SCROLLTEXT_BIN) $(SID_INC) | $(BUILDDIR) $(INCDIR)
 	$(OBJ)
 
-$(LNK): $(BIN) $(PWD)/sc_memmap.ld
+$(LNK): $(BIN) $(PWD)/memmap.ld
 	$(VLINK)
 
 $(PRG): $(LNK)
-	$(EXO) sfx 0x1000 -o $@ -- $<
+	$(EXO) sfx 0x4000 -o $@ -- $<

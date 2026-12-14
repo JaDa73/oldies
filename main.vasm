@@ -1,3 +1,5 @@
+font_base = $0800
+scroll_base = $06d0
     zero
 reserved:       ds.w    1
 irq_num:        ds.b    1
@@ -7,6 +9,23 @@ irq_ptr_h:      ds.b    1
 irq_ptr_t:
 irq_ptr_t_l:    ds.b    1
 irq_ptr_t_h:    ds.b    1
+scr_cnt:        ds.b    1
+txt_p:
+txt_p_l:        ds.b    1
+txt_p_h:        ds.b    1
+txt_num:        ds.b    1
+column_bfr:     ds.b    5
+repeat_cnt:     ds.b    1
+control:        ds.b    1
+g_pkg:
+g_pkg_l:        ds.b    1
+g_pkg_h:        ds.b    1
+fnt_p:
+fnt_p_l:        ds.b    1
+fnt_p_h:        ds.b    1
+columns_left:   ds.b    1
+pixel_cnt:      ds.b    1
+column_char_bfr: ds.b   40
 
             section gfxmap,DATA
 bmap:
@@ -19,6 +38,27 @@ smap:
             section gfxcol,DATA
 cmap:
             incbin "build/320x200.prg",9002,1000
+
+            section spr_hand,DATA
+spr_m:      include "m_sprite.inc"
+
+            section sid,DATA
+            include "include/sid.inc"
+            incbin "build/sid.bin"
+
+            section spr_logo,DATA
+spr_l:      include "ong_sprite.inc"
+
+            dc.b %11111000,%11111000,$00
+            rept 12
+                dc.b %01110000,%01110000,$00
+            endr
+            dc.b %11111000,%11111000,$00
+            rept 7
+                dc.b $00,$00,$00
+            endr
+            dc.b $00
+
 
             section code,text
 start::
@@ -36,8 +76,6 @@ start::
             bit $dd0d
             lda #$0f
             sta $d019
-            lda #$01
-            sta $d01a
             lda #<irq
             sta $fffe
             lda #>irq
@@ -56,10 +94,14 @@ start::
             sta $d011
             lda #$00
             sta $d012
+            brk
+            nop
+            lda #$01
+            sta $d01a
             cli
             jmp *
 trap:       rti
-; -------------------------------------------------------------                      
+; -------------------------------------------------------------
 irq:
             pha
             txa
@@ -81,6 +123,11 @@ r_irq_ack:
             inx
             lda irq_list,x
             sta $d012
+            inx
+            lda $d011
+            and #$3f
+            ora irq_list,x
+            sta $d011
             inx 
             lda irq_list,x
             sta irq_ptr_t_l
@@ -89,9 +136,6 @@ r_irq_ack:
             sta irq_ptr_t_h
             inx
             stx irq_num
-            lda $d011
-            and #$3f
-            sta $d011
             lda #<irq
             sta $fffe
             lda #>irq
@@ -130,6 +174,37 @@ r_irq_t1:
             beq *+2
             jmp (irq_ptr_t)
 
+scr_irq0:   
+            ; dec $d020
+            ldy #$33-14
+            ldx #$08 ;($0200/$40)
+            lda #(320-7*24)/2+24
+            clc
+            jsr set_sprites
+            lda #(320-2*13)/2+24-7
+            sta $d00e
+            lda #$33-14-2
+            sta $d00f
+            lda #$80
+            sta $d017
+            sta $d01d
+            lda #$00
+            sta $d010
+            lda #$7f
+            sta $d01c
+            lda #$ff
+            sta $d015
+            lda #$07
+            sta $d025
+            lda #$01
+            sta $d026
+            lda #$09
+            sta $d02e
+
+            jsr SID_PLAY
+            jsr scroll
+            ; inc $d020
+            jmp r_irq_ack
 ; struct {
 ;   uint8 6502_$fffe
 ;   uint8 6502_$ffff
@@ -139,27 +214,195 @@ r_irq_t1:
 ;   uint9 raster_fn_high
 ; } irq_list[];
 
-irq_list:   dc.b <r_irq_t0, >r_irq_t0, $a0, <hand_sb_0, >hand_sb_0
-            dc.b <r_irq_t0, >r_irq_t0, $c0, <scroll_sb_0, >scroll_sb_0
-            dc.b <r_irq_t0, >r_irq_t0, $e8, <temp, >temp
+irq_list:   dc.b <r_irq_t0, >r_irq_t0, $a0, $00, <hand_sb_0, >hand_sb_0
+            dc.b <r_irq_t0, >r_irq_t0, $c0, $00, <scroll_sb_0, >scroll_sb_0
+            dc.b <r_irq_t0, >r_irq_t0, $e8, $00, <temp, >temp
+            dc.b <scr_irq0, >scr_irq0, $00, $80, $ff,$ff
             dc.b $ff, $ff, $ff
 ; -------------------------------------------------------------
-hand_sb_0:       
-            inc $d024
+hand_sb_0:  
+            lda #$1b
+            sta $d011
+            
+            dec $d021
+            inc $d021
+
             jmp r_irq_ack
 ; -------------------------------------------------------------     
 scroll_sb_0: 
             lda #$1b
             sta $d011
-            lda #$15
+            lda #$12
             sta $d018
+            lda scr_cnt
+            ora #$08
+            sta $d016
             jmp r_irq_ack
 ; -------------------------------------------------------------     
 temp:       lda #$3b
             sta $d011
             lda #$18
             sta $d018
+            lda #$d8
+            sta $d016
+            lda #$fa
+            cmp $d012
+            bne *-3
+            lda $d011
+            and #$37
+            sta $d011
+            ldy #$0a*3
+            dey 
+            bne *-1
+            ora #$08
+            sta $d011
             jmp r_irq_ack
+; -------------------------------------------------------------     
+set_sprites:
+            rept 8
+                sta $d000+REPTN*2
+                sty $d001+REPTN*2
+                stx $07f8+REPTN
+
+                IF REPTN<7
+                    inx
+                    adc #24
+                ENDIF                
+            endr
+            rts
+; -------------------------------------------------------------     
+
+scroll:
+            lda scr_cnt
+            sec
+            sbc #3
+            and #7
+            sta scr_cnt
+            bcs wait_delay
+            rept 8
+                jsr get_column
+                jsr write_column
+            endr
+wait_delay: rts
+; ------------------------------------------------------
+get_next_text:
+            ldy #0
+            sty repeat_cnt
+            rept 5
+                sty column_bfr+REPTN
+            endr
+.get_new:
+            lda (txt_p),y
+            cmp #$ff
+            bne .text_decode
+            lda #<scroll_text
+            sta txt_p_l
+            lda #>scroll_text
+            sta txt_p_h
+            jmp .get_new
+.text_decode:
+            tax
+            lda glyph_ptr_lo,x
+            sta g_pkg_l
+            lda glyph_ptr_hi,x
+            sta g_pkg_h
+            lda glyph_width,x
+            sta columns_left
+
+            inc txt_p_l
+            bne *+4
+            inc txt_p_h
+            rts
+; ------------------------------------------------------
+get_column:
+            lda columns_left
+            bne *+5
+
+            jsr get_next_text
+
+            dec columns_left
+
+            lda repeat_cnt
+            beq .decode
+            dec repeat_cnt
+            rts
+.decode:
+            jsr get_byte
+            sta control
+
+            rept 5
+                lsr control
+                bcc *+7
+                jsr get_byte
+                sta column_bfr+REPTN
+            endr
+
+            lda control
+            sta repeat_cnt
+            rts
+; ------------------------------------------------------
+get_byte:
+            ldy #0
+            lda (g_pkg),y
+            inc g_pkg_l
+            bne *+4
+            inc g_pkg_h
+            rts
+; ------------------------------------------------------
+write_column:
+            rept 5
+BLOCK       set REPTN
+                lda column_bfr+BLOCK
+                rept 8
+                    asl
+                    rol column_char_bfr+REPTN+(BLOCK*8)
+                endr
+            endr
+            inc pixel_cnt
+            lda pixel_cnt
+            and #7
+            beq write_to_font
+            rts
+; ------------------------------------------------------
+write_to_font:
+            ldx #0
+            clc
+.mv_txt:
+            lda scroll_base+1,x
+            sta scroll_base,x
+            rept 4
+                adc #1
+                sta scroll_base+$28+(REPTN*$28),x
+            endr
+            inx
+            cpx #$27
+            bne .mv_txt
+
+            ldx txt_num
+            lda font_offs_l,x
+            sta fnt_p_l
+            lda font_offs_h,x
+            sta fnt_p_h
+
+            ldy #0
+            rept 40
+                lda column_char_bfr+REPTN
+                sta (fnt_p),y
+                IF REPTN < 39
+                    iny
+                ENDIF
+            endr
+
+            ldy txt_num
+            rept 5
+                sty scroll_base+$27+(REPTN*$28)
+                iny
+            endr
+            tya
+            cmp #255
+            adc #0
+            sta txt_num
+            rts
 ; -------------------------------------------------------------     
 setup:
             ldx #2
@@ -187,16 +430,35 @@ setup:
             bne .loop
             ldx #0
             lda #$00
-.clr:       sta $0200,x
+.clr:       lda spr_l,x
+            sta $0200,x
+            lda spr_l+$100,x
             sta $0300,x
             inx 
             bne .clr
+
+            lda #$00
+            sta fnt_p_l
+            lda #$08
+            sta fnt_p_h
+
+            ldy #0
+.fnt_clr:   lda #0
+            sta (fnt_p),y
+            iny 
+            bne .fnt_clr
+            inc fnt_p_h
+            lda fnt_p_h
+            cmp #$10
+            bne .fnt_clr
+
             lda #$d8
             sta $d016
             lda #$18
             sta $d018
-            lda #$00
+            lda #$0e
             sta $d020
+            lda #$00
             sta $d021
             lda #$ff
             sta $d015
@@ -218,15 +480,45 @@ setup:
             sta $07fe
             sta $07ff
             ldx #0
-            lda #$ff
-.spr:       sta $0200,x
-            inx 
-            cpx #20*3
-            bne .spr
-            ldx #0
-            lda #$20
-.scr:       sta $06d0,x
+.scr:       lda #$ff-5
+            sta $06d0,x
+            lda #$05
+            sta $dad0,x
             inx
             cpx #200
             bne .scr
+
+            lda #0
+            sta txt_num
+            sta scr_cnt
+            sta repeat_cnt
+            rept 5
+                sta column_bfr+REPTN
+            endr
+            lda #$00
+            sta columns_left
+            sta pixel_cnt
+            lda #<glyph_upper_A
+            sta g_pkg_l
+            lda #>glyph_upper_A
+            sta g_pkg_h
+            lda #<scroll_text
+            sta txt_p_l
+            lda #>scroll_text
+            sta txt_p_h    
+
+            lda #SID_START_SONG
+            jsr SID_INIT
             rts
+font_offs_l:
+                rept 256
+                    dc.b <(font_base+REPTN*8)
+                endr
+font_offs_h:
+                rept 256
+                    dc.b >(font_base+REPTN*8)
+                endr
+
+            include "font.inc"
+scroll_text:
+            incbin "build/scrolltext.bin"
