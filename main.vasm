@@ -29,7 +29,10 @@ column_char_bfr: ds.b   40
 
             section gfxmap,DATA
 bmap:
-            incbin "build/320x200.prg",2,8000
+            incbin "build/320x200.prg",2,($12*$140)
+
+            section gfxmap_low,DATA
+            incbin "build/320x200.prg",2+($17*$140),(2*$140)
 
             section gfxscr,DATA
 smap:
@@ -58,7 +61,6 @@ spr_l:      include "ong_sprite.inc"
                 dc.b $00,$00,$00
             endr
             dc.b $00
-
 
             section code,text
 start::
@@ -200,9 +202,30 @@ scr_irq0:
             sta $d026
             lda #$09
             sta $d02e
+            lda #$00
+            sta $d010
 
             jsr SID_PLAY
             jsr scroll
+
+            lda #$50
+            cmp $d012
+            bcs *-3
+            lda #$c3
+            sta $d00b
+            sta $d00d
+            sta $d00f
+            lda #$18
+            sta $d00a
+            sta $d00c
+            sta $d00e
+            lda #$08
+            sta $07fd
+            sta $07fe
+            sta $07ff            
+            lda #$00
+            sta $d017
+            sta $d01d
             ; inc $d020
             jmp r_irq_ack
 ; struct {
@@ -214,20 +237,295 @@ scr_irq0:
 ;   uint9 raster_fn_high
 ; } irq_list[];
 
-irq_list:   dc.b <r_irq_t0, >r_irq_t0, $a0, $00, <hand_sb_0, >hand_sb_0
-            dc.b <r_irq_t0, >r_irq_t0, $c0, $00, <scroll_sb_0, >scroll_sb_0
-            dc.b <r_irq_t0, >r_irq_t0, $e8, $00, <temp, >temp
-            dc.b <scr_irq0, >scr_irq0, $00, $80, $ff,$ff
+irq_list:   
+            dc.b <scr_irq0, >scr_irq0, $00, $00, $ff,$ff
+            dc.b <r_irq_t0, >r_irq_t0, $a6, $00, <hand_sb_0, >hand_sb_0
+            ; dc.b <r_irq_t0, >r_irq_t0, $c8, $00, <scroll_sb_0, >scroll_sb_0
+            dc.b <r_irq_t0, >r_irq_t0, $f0, $00, <temp, >temp
             dc.b $ff, $ff, $ff
 ; -------------------------------------------------------------
+timing:     
+            bit $eaea
+            bit $eaea
+            ldy #$05
+            dey 
+            bne *-1
+            rts
+; -------------------------------------------------------------
+vic16=$d016
+col38=$d7
+col40=$d8
 hand_sb_0:  
+            lda #$3b
+            sta $d011
+            lda #$18
+            sta $d018
+
+            lda #$a8
+            sta $d003
+            sta $d005
+            sta $d007
+            lda #$00
+            sta $d017
+            sta $d01d
+            lda #$f0    ;28+24
+            sta $d002
+            lda #$10    ;28+24+16
+            sta $d004
+            lda #$58
+            sta $d006
+            lda #$0a
+            sta $d010
+            ldx #$3680/$40
+            stx $07f9
+            inx
+            stx $07fa
+            inx 
+            stx $07fb
+            lda #$06
+            sta $d028
+            sta $d029
+            sta $d02a
+            lda #col38
+            ldx #col40
+            nop
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            bit $ea
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            bit $ea
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            bit $ea
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            jsr timing
+            sta vic16
+            stx vic16
+            ldy #$0a
+            sty $d021
+            sty $d020
+            dey
+            dey
+            bne *-1
+            bit $eaea
+            lda #$00
+            sta $d020
+            sta $d021
+
+            lda #$c3
+            sta $d009
+            lda #$00
+            sta $d010
+            lda #$f0
+            sta $d017
+
+            ldy #45
+            dey 
+            bne *-1
             lda #$1b
             sta $d011
-            
-            dec $d021
-            inc $d021
+            lda #$12
+            sta $d018
+            lda scr_cnt
+            ora #$08
+            sta $d016
+            ldy #$06
+            dey 
+            bne *-1
+            bit $eaea
+            nop
+            ldy #$07    ;$02
+            ldx #$22
+vic16_2=$d021
+vic18=$d024
+;           sty $d016
+;           sta $d016
+;           stx $d018
+            bit $ea
+loop_r:
+            sty vic16_2
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2
+            sta $cfff,x
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2
+            sta $cfff,x
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2
+            sta $cfff,x
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2
+            sta $cfff,x
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2 
+            sta vic16_2
+            jsr timing2+6
 
             jmp r_irq_ack
+timing2:
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$c0
+            cpy #$24
+            nop
+            rts
 ; -------------------------------------------------------------     
 scroll_sb_0: 
             lda #$1b
@@ -256,6 +554,8 @@ temp:       lda #$3b
             bne *-1
             ora #$08
             sta $d011
+            lda #$00
+            sta $d015
             jmp r_irq_ack
 ; -------------------------------------------------------------     
 set_sprites:
@@ -271,7 +571,6 @@ set_sprites:
             endr
             rts
 ; -------------------------------------------------------------     
-
 scroll:
             lda scr_cnt
             sec
@@ -398,10 +697,10 @@ write_to_font:
                 sty scroll_base+$27+(REPTN*$28)
                 iny
             endr
-            tya
-            cmp #255
-            adc #0
-            sta txt_num
+            cpy #200
+            bcc *+4
+            ldy #0
+            sty txt_num
             rts
 ; -------------------------------------------------------------     
 setup:
@@ -506,6 +805,15 @@ setup:
             sta txt_p_l
             lda #>scroll_text
             sta txt_p_h    
+
+;             ldx #0
+;             lda #$20
+; .tmp_loop:            
+;             sta scroll_base-(4*$28),x
+;             inx 
+;             cpx #4*$28
+;             bne .tmp_loop
+
 
             lda #SID_START_SONG
             jsr SID_INIT
