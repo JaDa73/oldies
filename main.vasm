@@ -205,8 +205,10 @@ scr_irq0:
             lda #$00
             sta $d010
 
+            dec $d020
             jsr SID_PLAY
             jsr scroll
+            inc $d020
 
             lda #$50
             cmp $d012
@@ -360,7 +362,7 @@ hand_sb_0:
             bit $eaea
             lda #$00
             sta $d020
-            sta $d021
+            stx $d021
 
             lda #$c3
             sta $d009
@@ -385,12 +387,8 @@ hand_sb_0:
             bit $eaea
             nop
             ldy #$07    ;$02
-            ldx #$22
-vic16_2=$d021
-vic18=$d024
-;           sty $d016
-;           sta $d016
-;           stx $d018
+            ldx #$17
+vic16_2=$d016
             bit $ea
 loop_r:
             sty vic16_2
@@ -664,18 +662,10 @@ BLOCK       set REPTN
             rts
 ; ------------------------------------------------------
 write_to_font:
+            dec $d020
             ldx #0
-            clc
-.mv_txt:
-            lda scroll_base+1,x
-            sta scroll_base,x
-            rept 4
-                adc #1
-                sta scroll_base+$28+(REPTN*$28),x
-            endr
-            inx
-            cpx #$27
-            bne .mv_txt
+
+            jsr move_text
 
             ldx txt_num
             lda font_offs_l,x
@@ -701,8 +691,23 @@ write_to_font:
             bcc *+4
             ldy #0
             sty txt_num
+            inc $d020
             rts
 ; -------------------------------------------------------------     
+move_text:
+            rept 39
+                ldy scroll_base+1+REPTN 
+                sty scroll_base+REPTN
+                iny
+                sty scroll_base+(40*1)+REPTN
+                iny
+                sty scroll_base+(40*2)+REPTN
+                iny 
+                sty scroll_base+(40*3)+REPTN
+                iny
+                sty scroll_base+(40*4)+REPTN
+            endr
+            rts
 setup:
             ldx #2
             lda #0
