@@ -213,7 +213,7 @@ scr_irq0:
             lda #$50
             cmp $d012
             bcs *-3
-            lda #$c3
+            lda #$c2
             sta $d00b
             sta $d00d
             sta $d00f
@@ -362,36 +362,41 @@ hand_sb_0:
             bit $eaea
             lda #$00
             sta $d020
-            stx $d021
+            sta $d021
 
-            lda #$c3
+            lda #$c2
             sta $d009
             lda #$00
             sta $d010
             lda #$f0
             sta $d017
 
-            ldy #45
+            ldy #30
             dey 
             bne *-1
-            lda #$1b
-            sta $d011
-            lda #$12
-            sta $d018
-            lda scr_cnt
-            ora #$08
-            sta $d016
             ldy #$06
             dey 
             bne *-1
             bit $eaea
-            nop
-            ldy #$07    ;$02
-            ldx #$17
-vic16_2=$d016
-            bit $ea
+            bit $eaea
+            bit $eaea
+            bit $eaea
+            ldx #$1b
+            stx $d011
+            ldx #$12
+            stx $d018
+            lda scr_cnt
+            lda #$00 ; #$08
+            ldy #$01 ;7    
+            ldx #$22
+vic16_2=$d021
 loop_r:
             sty vic16_2
+            sta $cfff,x
+            sty vic16_2
+            sta vic16_2
+            jsr timing2+6
+            sty vic16_2
             sta vic16_2
             jsr timing2+6
             sty vic16_2
@@ -501,7 +506,12 @@ loop_r:
             sty vic16_2 
             sta vic16_2
             jsr timing2+6
-
+            lda #$3b
+            sta $d011
+            lda #$18
+            sta $d018
+            lda #$d8
+            sta $d016
             jmp r_irq_ack
 timing2:
             cpy #$c0
