@@ -371,25 +371,22 @@ hand_sb_0:
             lda #$f0
             sta $d017
 
-            ldy #30
-            dey 
-            bne *-1
-            ldy #$06
+            ldy #37
             dey 
             bne *-1
             bit $eaea
             bit $eaea
             bit $eaea
-            bit $eaea
+
+            lda scr_cnt
+            ora #$08
+            ldy #$01 ;7    
             ldx #$1b
             stx $d011
             ldx #$12
             stx $d018
-            lda scr_cnt
-            lda #$00 ; #$08
-            ldy #$01 ;7    
-            ldx #$22
-vic16_2=$d021
+            ldx #$17
+vic16_2=$d016
 loop_r:
             sty vic16_2
             sta $cfff,x
