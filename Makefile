@@ -9,15 +9,15 @@ SCROLLTEXT_BIN  := build/scrolltext.bin
 SID_INC 		= $(INCDIR)/sid.inc
 SID_BIN 		= $(BUILDDIR)/sid.bin
 SID_SID 		= $(PWD)/assets/sng/Old_Molly_V100.sid
-SPRITES			:= $(PWD)/m_sprite.inc
-SPR_L			= build/spr_l.bin
+SPRITES			:= $(PWD)/m_sprite.dasm
+SPR_M			= $(BUILDDIR)/spr_m.bin
 
 .PHONY: all
 all: $(PRG)
 
 $(eval $(call SID_EXTRACT,$(SID_INC),$(SID_BIN),$(SID_SID)))
 
-$(eval $(call COMPILE_SPRITES,$(SPR_L),$(SPRITES)))
+$(eval $(call COMPILE_SPRITES,$(SPR_M),$(SPRITES)))
 
 $(SCROLLTEXT_BIN): $(SCROLLTEXT_SRC) $(SCROLLTEXT_AWK)
 	@mkdir -p $(@D)
@@ -26,7 +26,7 @@ $(SCROLLTEXT_BIN): $(SCROLLTEXT_SRC) $(SCROLLTEXT_AWK)
 $(KLA): $(PNG) | $(BUILDDIR)
 	$(TOOLS)/png2prg -o $@ $<
 
-$(BIN): $(PWD)/main.vasm $(KLA) $(SCROLLTEXT_BIN) $(SID_INC) $(SPR_L) | $(BUILDDIR) $(INCDIR)
+$(BIN): $(PWD)/main.vasm $(KLA) $(SCROLLTEXT_BIN) $(SID_INC) $(SPR_M) | $(BUILDDIR) $(INCDIR)
 	$(OBJ)
 
 $(LNK): $(BIN) $(PWD)/memmap.ld

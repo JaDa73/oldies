@@ -1,7 +1,11 @@
-font_base = $0800
-scroll_base = $06d0
+font_base       = $0800
+scroll_base     = $06d0
+scr_spr_base    = $3680
+; ------------------------------
     zero
+    IFND reserved
 reserved:       ds.w    1
+    ENDIF                
 irq_num:        ds.b    1
 irq_ptr:
 irq_ptr_l:      ds.b    1
@@ -26,6 +30,19 @@ fnt_p_h:        ds.b    1
 columns_left:   ds.b    1
 pixel_cnt:      ds.b    1
 column_char_bfr: ds.b   40
+; ------------------------------
+spr_dt_cnt:     ds.b    1
+dt_pt0:         
+dt_pt0_l:       ds.b    1
+dt_pt0_h:       ds.b    1
+dt_pt1:         
+dt_pt1_l:       ds.b    1
+dt_pt1_h:       ds.b    1
+dt_pt2:         
+dt_pt2_l:       ds.b    1
+dt_pt2_h:       ds.b    1
+; ------------------------------
+num_zp:         ds.b    0
 
             section gfxmap,DATA
 bmap:
@@ -43,8 +60,8 @@ cmap:
             incbin "build/320x200.prg",9002,1000
 
             section spr_hand,DATA
-spr_m:      include "m_sprite.inc"
-
+spr_m:      incbin "build/spr_m.bin"
+spr_m_end:
             section sid,DATA
             include "include/sid.inc"
             incbin "build/sid.bin"
@@ -70,7 +87,6 @@ start::
             txs
             lda #$35
             sta $01
-            jsr setup
             lda #$7f
             sta $dc0d
             sta $dd0d
@@ -88,6 +104,7 @@ start::
             lda #>trap
             sta $fffb
             sta $fffd
+            jsr setup
             lda #<r_irq_ack
             sta irq_ptr_l
             lda #>r_irq_ack
@@ -177,7 +194,6 @@ r_irq_t1:
             jmp (irq_ptr_t)
 
 scr_irq0:
-            ; dec $d020
             ldy #$33-14
             ldx #$08 ;($0200/$40)
             lda #(320-7*24)/2+24
@@ -210,25 +226,35 @@ scr_irq0:
             jsr scroll
             inc $d020
 
-            lda #$50
+            lda #$60
             cmp $d012
             bcs *-3
             lda #$c2
             sta $d00b
             sta $d00d
             sta $d00f
-            lda #$18
+            lda scr_cnt
             sta $d00a
+            clc
+            adc #$140-$100+$18
             sta $d00c
+            adc #$18
             sta $d00e
-            lda #$08
+            adc #$70
+            sta sp0_xp+1
+sc_sp_pt1:  lda #$3740>>6
             sta $07fd
+sc_sp_pt2:  lda #$3780>>6
             sta $07fe
+sc_sp_pt3:  lda #$00
             sta $07ff
             lda #$00
             sta $d017
             sta $d01d
-            ; inc $d020
+            lda #$05
+            sta $d02c
+            sta $d02d
+            sta $d02e
             jmp r_irq_ack
 ; struct {
 ;   uint8 6502_$fffe
@@ -262,7 +288,6 @@ hand_sb_0:
             sta $d011
             lda #$18
             sta $d018
-
             lda #$a8
             sta $d003
             sta $d005
@@ -278,7 +303,7 @@ hand_sb_0:
             sta $d006
             lda #$0a
             sta $d010
-            ldx #$3680/$40
+            ldx #$0ec0>>6
             stx $07f9
             inx
             stx $07fa
@@ -359,14 +384,20 @@ hand_sb_0:
             dey
             dey
             bne *-1
-            bit $eaea
-            lda #$00
-            sta $d020
-            sta $d021
+sp0_xp:     lda #$e0
+            sta $d008
+            sty $d020
+            sty $d021
+            sty $d01c
+sc_sp_pt0:  lda #0
+            sta $07fc
+;            sty $d01d
 
+            nop
             lda #$c2
             sta $d009
-            lda #$00
+
+            lda #%11010000
             sta $d010
             lda #$f0
             sta $d017
@@ -374,9 +405,6 @@ hand_sb_0:
             ldy #37
             dey
             bne *-1
-            bit $eaea
-            bit $eaea
-            bit $eaea
 
             lda scr_cnt
             ora #$08
@@ -579,7 +607,7 @@ set_sprites:
 scroll:
             lda scr_cnt
             sec
-            sbc #3
+            sbc #1
             and #7
             sta scr_cnt
             bcs wait_delay
@@ -669,22 +697,79 @@ BLOCK       set REPTN
             rts
 ; ------------------------------------------------------
 write_to_font:
-            dec $d020
+            ; dec $d020
             ldx #0
 
             jsr move_text
 
-            ldx txt_num
-            lda font_offs_l,x
-            sta fnt_p_l
-            lda font_offs_h,x
-            sta fnt_p_h
+            ; ldx txt_num
+            ; lda font_offs_l,x
+            ; sta fnt_p_l
+            ; lda font_offs_h,x
+            ; sta fnt_p_h
+
+            ldx spr_dt_cnt
+            lda spr_dt_ptr_l,x
+            sta dt_pt0_l
+            lda spr_dt_ptr_h,x
+            sta dt_pt0_h
+            inx 
+            lda spr_dt_ptr_l,x
+            sta dt_pt1_l
+            lda spr_dt_ptr_h,x
+            sta dt_pt1_h
+            inx 
+            lda spr_dt_ptr_l,x
+            sta dt_pt2_l
+            asl
+            tay            
+            lda spr_dt_ptr_h,x
+            sta dt_pt2_h
+            rol
+            pha
+            tya
+            asl
+            pla 
+            rol
+            sta sc_sp_pt3+1
+
+            inx 
+            inx 
+            inx
+            lda spr_dt_ptr_l,x
+            asl
+            tay
+            lda spr_dt_ptr_h,x
+            rol
+            tax
+            tya
+            asl
+            txa
+            rol
+            sta sc_sp_pt2+1
+
+            sec
+            lda spr_dt_cnt
+            sbc #1
+            and #7
+            cmp #6
+            bcc *+4
+            lda #0
+            sta spr_dt_cnt
+
 
             ldy #0
             rept 40
                 lda column_char_bfr+REPTN
-                sta (fnt_p),y
-                IF REPTN < 39
+                sta (dt_pt2),y
+                iny 
+                sta (dt_pt1),y
+                iny 
+                sta (dt_pt0),y
+                IF REPTN==21
+                    iny
+                ENDIF
+                IF REPTN<39
                     iny
                 ENDIF
             endr
@@ -694,11 +779,11 @@ write_to_font:
                 sty scroll_base+$27+(REPTN*$28)
                 iny
             endr
-            cpy #200
+            cpy #210
             bcc *+4
             ldy #0
             sty txt_num
-            inc $d020
+            ; inc $d020
             rts
 ; -------------------------------------------------------------
 move_text:
@@ -715,6 +800,7 @@ move_text:
                 sty scroll_base+(40*4)+REPTN
             endr
             rts
+; -------------------------------------------------------------
 setup:
             ldx #2
             lda #0
@@ -762,6 +848,25 @@ setup:
             lda fnt_p_h
             cmp #$10
             bne .fnt_clr
+
+            lda #$80
+            sta fnt_p_l
+            lda #$36
+            sta fnt_p_h
+
+            ldy #0
+.map_clr:   lda #0
+            sta (fnt_p),y
+            inc fnt_p_l
+            bne *+4
+            inc fnt_p_h
+            lda fnt_p_l
+            cmp #$c0
+            bne .map_clr
+            lda fnt_p_h
+            cmp #$3c
+            bne .map_clr
+
 
             lda #$d8
             sta $d016
@@ -818,6 +923,14 @@ setup:
             lda #>scroll_text
             sta txt_p_h
 
+            ldx #0
+.spr_mv_loop:            
+            lda spr_m,x
+            sta $0ec0,x
+            inx 
+            cpx #spr_m_end-spr_m
+            bne .spr_mv_loop
+
 ;             ldx #0
 ;             lda #$20
 ; .tmp_loop:
@@ -830,6 +943,22 @@ setup:
             lda #SID_START_SONG
             jsr SID_INIT
             rts
+spr_dt_ptr_l:
+            rept 6
+                dc.b <($3680+REPTN*$80)
+            endr
+            rept 6
+                dc.b <($3680+REPTN*$80)
+            endr
+
+spr_dt_ptr_h:
+            rept 6
+                dc.b >($3680+REPTN*$80)
+            endr
+            rept 6
+                dc.b >($3680+REPTN*$80)
+            endr
+
 font_offs_l:
                 rept 256
                     dc.b <(font_base+REPTN*8)
@@ -838,7 +967,7 @@ font_offs_h:
                 rept 256
                     dc.b >(font_base+REPTN*8)
                 endr
-
+; -------------------------------------------------------------
             include "font.inc"
 scroll_text:
             incbin "build/scrolltext.bin"

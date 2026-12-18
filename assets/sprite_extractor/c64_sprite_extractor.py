@@ -45,6 +45,8 @@ to remove it. Exports follow the order shown in the Sprites list.
 
 Grid mode snaps to the configured step and offset. Free mode treats the
 clicked pixel as the top-left corner. Each crop is always 24 × 21 pixels.
+The crop can overlap any sheet edge. Areas outside the PNG are transparent,
+and multicolour conversion clears any pair that straddles the sheet edge.
 Use the X/Y fields or focus the canvas and press the arrow keys to nudge the
 active crop. Toggle crop adds or removes it. Move selected applies the
 active coordinates to the highlighted sprite in the list. Drag a selected
@@ -113,9 +115,17 @@ class Conversion:
         return pixel[3] >= self.threshold and pixel[:3] != self.key
 
 
-def crop_at(image, point):
+def crop_at(image, point, *, whole_pairs=False):
     x, y = point
-    return image.crop((x, y, x + WIDTH, y + HEIGHT))
+    # Pillow fills the portion outside an RGBA image with transparent pixels.
+    crop = image.crop((x, y, x + WIDTH, y + HEIGHT))
+    if whole_pairs:
+        left = max(0, -x)
+        right = min(WIDTH, image.width - x)
+        for edge in (left, right):
+            if edge % 2:
+                crop.paste((0, 0, 0, 0), (edge - 1, 0, edge + 1, HEIGHT))
+    return crop
 
 
 def encode(crop, settings):
@@ -743,16 +753,20 @@ class Extractor:
         self.schedule_paint()
 
     def configure_region(self):
-        if self.image:
-            self.canvas.configure(scrollregion=(
-                0, 0, self.image.width * self.view_zoom, self.image.height * self.view_zoom
-            ))
+        zoom = self.view_zoom
+        bounds = ((1 - WIDTH) * zoom, (1 - HEIGHT) * zoom,
+                  (self.image.width + WIDTH - 1) * zoom,
+                  (self.image.height + HEIGHT - 1) * zoom)
+        self.canvas.configure(scrollregion=bounds)
+        return bounds
 
     def fit_zoom(self, maximum=ZOOMS[-1]):
         if self.image is None:
             return
-        limit = min(maximum, (self.canvas.winfo_width() - 2) // self.image.width,
-                    (self.canvas.winfo_height() - 2) // self.image.height)
+        padded_width = self.image.width + 2 * (WIDTH - 1)
+        padded_height = self.image.height + 2 * (HEIGHT - 1)
+        limit = min(maximum, (self.canvas.winfo_width() - 2) // padded_width,
+                    (self.canvas.winfo_height() - 2) // padded_height)
         self.change_zoom(max((level for level in ZOOMS if level <= limit), default=1))
         self.canvas.xview_moveto(0)
         self.canvas.yview_moveto(0)
@@ -779,9 +793,10 @@ class Extractor:
         self.view_zoom = level
         self.zoom.set(f"{level}×")
         if self.image:
-            self.configure_region()
-            self.canvas.xview_moveto((source_x * level - x) / (self.image.width * level))
-            self.canvas.yview_moveto((source_y * level - y) / (self.image.height * level))
+            left, top, right, bottom = self.configure_region()
+            inset = self.canvas.winfo_pixels(self.canvas.cget("highlightthickness"))
+            self.canvas.xview_moveto((source_x * level - x - left + inset) / (right - left))
+            self.canvas.yview_moveto((source_y * level - y - top + inset) / (bottom - top))
         self.schedule_paint()
 
     def schedule_paint(self):
@@ -813,32 +828,12 @@ class Extractor:
             return
 
         zoom = self.view_zoom
-        left = max(0, int(canvas.canvasx(0)) // zoom)
-        top = max(0, int(canvas.canvasy(0)) // zoom)
-        right = min(self.image.width, int(canvas.canvasx(canvas.winfo_width())) // zoom + 1)
-        bottom = min(self.image.height, int(canvas.canvasy(canvas.winfo_height())) // zoom + 1)
-        if left >= right or top >= bottom:
-            return
-        visible = self.image.crop((left, top, right, bottom)).resize(
-            ((right - left) * zoom, (bottom - top) * zoom), NEAREST
-        )
-        surface = checkerboard(visible.size, 12, (left * zoom, top * zoom))
-        surface.paste(visible, mask=visible.getchannel("A"))
-        self.sheet_photo = ImageTk.PhotoImage(surface, master=self.root)
-        canvas.create_image(left * zoom, top * zoom, anchor="nw", image=self.sheet_photo,
-                            tags="sheet")
-
-        grid = self.grid_spec()
-        if self.show_grid.get() and grid:
-            step_x, step_y, off_x, off_y = grid
-            first_x = left + (off_x - left) % step_x
-            first_y = top + (off_y - top) % step_y
-            for x in range(first_x, right, step_x):
-                canvas.create_line(x * zoom, top * zoom, x * zoom, bottom * zoom,
-                                   fill="#7d94ae", dash=(2, 3), tags="sheet")
-            for y in range(first_y, bottom, step_y):
-                canvas.create_line(left * zoom, y * zoom, right * zoom, y * zoom,
-                                   fill="#7d94ae", dash=(2, 3), tags="sheet")
+        left = int(canvas.canvasx(0)) // zoom
+        top = int(canvas.canvasy(0)) // zoom
+        right = int(canvas.canvasx(canvas.winfo_width())) // zoom + 1
+        bottom = int(canvas.canvasy(canvas.winfo_height())) // zoom + 1
+        self.paint_visible_image(max(0, left), max(0, top),
+                                 min(self.image.width, right), min(self.image.height, bottom))
 
         if (self.show_screen_frame.get()
                 and self.image.width >= SCREEN_WIDTH and self.image.height >= SCREEN_HEIGHT):
@@ -868,6 +863,32 @@ class Extractor:
             canvas.create_rectangle(x * zoom, y * zoom, (x + WIDTH) * zoom, (y + HEIGHT) * zoom,
                                     outline="#ffd270", width=2, dash=(5, 3), tags="sheet")
 
+    def paint_visible_image(self, left, top, right, bottom):
+        canvas = self.canvas
+        zoom = self.view_zoom
+        if left >= right or top >= bottom:
+            return
+        visible = self.image.crop((left, top, right, bottom)).resize(
+            ((right - left) * zoom, (bottom - top) * zoom), NEAREST
+        )
+        surface = checkerboard(visible.size, 12, (left * zoom, top * zoom))
+        surface.paste(visible, mask=visible.getchannel("A"))
+        self.sheet_photo = ImageTk.PhotoImage(surface, master=self.root)
+        canvas.create_image(left * zoom, top * zoom, anchor="nw", image=self.sheet_photo,
+                            tags="sheet")
+
+        grid = self.grid_spec()
+        if self.show_grid.get() and grid:
+            step_x, step_y, off_x, off_y = grid
+            first_x = left + (off_x - left) % step_x
+            first_y = top + (off_y - top) % step_y
+            for x in range(first_x, right, step_x):
+                canvas.create_line(x * zoom, top * zoom, x * zoom, bottom * zoom,
+                                   fill="#7d94ae", dash=(2, 3), tags="sheet")
+            for y in range(first_y, bottom, step_y):
+                canvas.create_line(left * zoom, y * zoom, right * zoom, y * zoom,
+                                   fill="#7d94ae", dash=(2, 3), tags="sheet")
+
     def pixel_at(self, event):
         return (int(self.canvas.canvasx(event.x) // self.view_zoom),
                 int(self.canvas.canvasy(event.y) // self.view_zoom))
@@ -885,8 +906,6 @@ class Extractor:
             return
         point = self.pixel_at(event)
         x, y = point
-        if not (0 <= x < self.image.width and 0 <= y < self.image.height):
-            return
         if self.picking_key:
             self.sample_key(event)
             return
@@ -897,27 +916,29 @@ class Extractor:
                     and p[1] <= y < p[1] + HEIGHT]
             active = self.points[self.active_index] if self.active_index is not None else None
             origin = active if active in hits else (hits[-1] if hits else None)
-        self.crop_gesture = CropGesture(point, origin)
+        if origin is not None or self.valid_point(point):
+            self.crop_gesture = CropGesture(point, origin)
 
-    def fitted_drag_point(self, point):
-        max_x = self.image.width - WIDTH
-        max_y = self.image.height - HEIGHT
+    def fitted_drag_point(self, point, *, snap=True):
+        min_x, min_y = 1 - WIDTH, 1 - HEIGHT
+        max_x, max_y = self.image.width - 1, self.image.height - 1
         x, y = point
-        if not self.grid_mode.get():
-            return max(0, min(x, max_x)), max(0, min(y, max_y))
+        if not snap or not self.grid_mode.get():
+            return max(min_x, min(x, max_x)), max(min_y, min(y, max_y))
         grid = self.grid_spec()
         if grid is None:
             return None
         step_x, step_y, off_x, off_y = grid
 
-        def aligned(value, maximum, step, offset):
-            low = offset % step
+        def aligned(value, minimum, maximum, step, offset):
+            low = minimum + (offset - minimum) % step
             high = maximum - (maximum - offset) % step
             nearest = value + step // 2
             nearest -= (nearest - offset) % step
             return max(low, min(nearest, high))
 
-        origin = aligned(x, max_x, step_x, off_x), aligned(y, max_y, step_y, off_y)
+        origin = (aligned(x, min_x, max_x, step_x, off_x),
+                  aligned(y, min_y, max_y, step_y, off_y))
         return origin if self.valid_point(origin) else None
 
     def drag_crop(self, event):
@@ -936,7 +957,7 @@ class Extractor:
             self.set_coords(gesture.origin)
             self.status.set("Drag to move the crop. Press Escape to cancel.")
         if point is None:
-            self.status.set("No complete crop fits on the current grid.")
+            self.status.set("No crop on the current grid overlaps the sheet.")
         elif self.active_point() != point:
             self.set_coords(point)
 
@@ -1026,7 +1047,7 @@ class Extractor:
         if self.image is None or point is None:
             return False
         x, y = point
-        return 0 <= x <= self.image.width - WIDTH and 0 <= y <= self.image.height - HEIGHT
+        return 1 - WIDTH <= x < self.image.width and 1 - HEIGHT <= y < self.image.height
 
     def set_coords(self, point):
         for variable, value in zip(self.coords, point):
@@ -1034,18 +1055,15 @@ class Extractor:
 
     def nudge(self, dx, dy):
         point = self.active_point()
-        if point and self.image and self.image.width >= WIDTH and self.image.height >= HEIGHT:
+        if point is not None and self.image is not None:
             x, y = point
-            self.set_coords((
-                max(0, min(x + dx, self.image.width - WIDTH)),
-                max(0, min(y + dy, self.image.height - HEIGHT)),
-            ))
+            self.set_coords(self.fitted_drag_point((x + dx, y + dy), snap=False))
         return "break"
 
     def toggle_crop(self):
         point = self.active_point()
         if not self.valid_point(point):
-            self.status.set("The full 24 × 21 crop must fit inside the sheet.")
+            self.status.set("The crop must overlap the sheet.")
         elif point in self.points:
             index = self.points.index(point)
             del self.points[index]
@@ -1063,7 +1081,7 @@ class Extractor:
             return
         point = self.active_point()
         if not self.valid_point(point):
-            self.status.set("The full 24 × 21 crop must fit inside the sheet.")
+            self.status.set("The crop must overlap the sheet.")
             return
         original = self.points[self.active_index]
         if point != original and point in self.points:
@@ -1162,11 +1180,11 @@ class Extractor:
                 self.masks.pop(point, None)
             self.settings_changed()
 
-        MaskEditor(self.root, crop_at(self.image, point), settings,
+        MaskEditor(self.root, crop_at(self.image, point, whole_pairs=settings.multicolour), settings,
                    self.masks.get(point, ()), save)
 
-    def masked_crop(self, point):
-        source = crop_at(self.image, point)
+    def masked_crop(self, point, *, whole_pairs=False):
+        source = crop_at(self.image, point, whole_pairs=whole_pairs)
         step = 2 if self.mode.get() == "Multicolour" else 1
         return apply_mask(source, self.masks.get(point), step)
 
@@ -1188,7 +1206,7 @@ class Extractor:
         self.mask_button.configure(state="normal" if point in self.points else "disabled")
         converted = None
         if source is not None and settings is not None:
-            masked = apply_mask(source, self.masks.get(point), 2 if multicolour else 1)
+            masked = self.masked_crop(point, whole_pairs=multicolour)
             converted = decode(encode(masked, settings), settings)
         transparency = ""
         if converted is not None:
@@ -1249,7 +1267,10 @@ class Extractor:
         )
         if not path:
             return
-        sprites = [(point, encode(self.masked_crop(point), settings)) for point in self.points]
+        sprites = [
+            (point, encode(self.masked_crop(point, whole_pairs=settings.multicolour), settings))
+            for point in self.points
+        ]
         stride = int(self.stride.get())
         if assembly:
             contents = vasm_source(sprites, stride, prefix, settings).encode("ascii")
@@ -1284,7 +1305,7 @@ class Extractor:
             return
         outputs = []
         for path, point in zip(paths, self.points):
-            sprite = self.masked_crop(point)
+            sprite = self.masked_crop(point, whole_pairs=converted and settings.multicolour)
             if converted:
                 sprite = decode(encode(sprite, settings), settings)
             outputs.append((path, lambda file, crop=sprite: crop.save(file, format="PNG")))

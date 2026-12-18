@@ -12,9 +12,9 @@ SECTIONS
     .gfxscr         0x0800              :   {   *(gfxscr)       } > RAM
     .gfxcol         0x0c00              :   {   *(gfxcol)       } > RAM
     .sid            0x1000              :   {   *(sid)          } > RAM
+    .spr_hand       0x1c00              :   {   *(spr_hand)     } > RAM
     .spr_logo       0x1e00              :   {   *(spr_logo)     } > RAM
     .gfxmap         0x2000              :   {   *(gfxmap)       } > RAM
-    .spr_hand       0x3680              :   {   *(spr_hand)     } > RAM
     .gfxmap_low     0x3cc0              :   {   *(gfxmap_low)   } > RAM      
     .code           0x4000              :   {   *(code)         } > RAM
 }
