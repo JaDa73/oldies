@@ -200,7 +200,7 @@ r_irq_t1:
 
 scr_irq0:
             ldy #$33-14
-            ldx #$08 ;($0200/$40)
+            ldx #>$0200<<2
             lda #(320-7*24)/2+24
             clc
             jsr set_sprites
@@ -251,8 +251,6 @@ scr_irq0:
             sta $d00e
             adc #$70
             sta sp0_xp+1
-
-
 sc_sp_pt0:  ldy #03740>>6
             sty sc_sp_pt00+1
             iny
@@ -283,14 +281,12 @@ sc_sp_pt3:  ldy #$3780>>6
 ;   uint8 raster_trigger_lsb
 ;   uint8 raster_trigger_msb
 ;   uint8 raster_fn_low
-;   uint9 raster_fn_high
+;   uint8 raster_fn_high
 ; } irq_list[];
 
 irq_list:
             dc.b <scr_irq0, >scr_irq0, $00, $80, $ff,$ff
             dc.b <r_irq_t0, >r_irq_t0, $a6, $00, <hand_sb_0, >hand_sb_0
-            ; dc.b <r_irq_t0, >r_irq_t0, $c8, $00, <scroll_sb_0, >scroll_sb_0
-            ; dc.b <r_irq_t0, >r_irq_t0, $f0, $00, <temp, >temp
             dc.b $ff, $ff, $ff
 ; -------------------------------------------------------------
 timing:
@@ -316,9 +312,9 @@ hand_sb_0:
             lda #$00
             sta $d017
             sta $d01d
-            lda #$f0    ;28+24
+            lda #$f0
             sta $d002
-            lda #$10    ;28+24+16
+            lda #$10
             sta $d004
             lda #$58
             sta $d006
@@ -421,8 +417,6 @@ sc_sp_pt00: lda #0
 
             lda #%11010000
             sta $d010
-            ; lda #$00
-            ; sta $d017
 
             ldy #37
             dey
@@ -430,7 +424,7 @@ sc_sp_pt00: lda #0
 
             lda scr_cnt
             ora #$08
-            ldy #$01 ;7
+            ldy #$01
             ldx #$7b
             stx $d011
             ldx #$12
@@ -441,8 +435,6 @@ loop_r:
             stx $d011
             ldx #<vic16_2+1
             bit $ea
-            ; sty $d024
-            ; sta $d024-($d024&$ff)-1,x
             sty vic16_2
             sta vic16_2
             jsr timing2+6
@@ -1097,16 +1089,6 @@ setup:
             inx 
             cpx #spr_m_end-spr_m
             bne .spr_mv_loop
-
-;             ldx #0
-;             lda #$20
-; .tmp_loop:
-;             sta scroll_base-(4*$28),x
-;             inx
-;             cpx #4*$28
-;             bne .tmp_loop
-
-
             lda #SID_START_SONG
             jsr SID_INIT
             rts
@@ -1117,7 +1099,6 @@ spr_dt_ptr_l:
             rept 6
                 dc.b <($3683+REPTN*$80)
             endr
-
 spr_dt_ptr_h:
             rept 6
                 dc.b >($3683+REPTN*$80)
@@ -1141,10 +1122,6 @@ spr_dt_ptr2_h:
             rept 6
                 dc.b >($3983+REPTN*$80)
             endr
-
-
-
-
 font_offs_l:
                 rept 256
                     dc.b <(font_base+1+REPTN*8)
