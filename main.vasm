@@ -226,10 +226,14 @@ scr_irq0:
             lda #$00
             sta $d010
 
-            dec $d020
+            IFD debug
+                dec $d020
+            ENDIF
             jsr SID_PLAY
             jsr scroll
-            inc $d020
+            IFD debug
+                inc $d020
+            ENDIF
 
             lda #$60
             cmp $d012
@@ -247,12 +251,24 @@ scr_irq0:
             sta $d00e
             adc #$70
             sta sp0_xp+1
-sc_sp_pt1:  lda #$3740>>6
-            sta $07fd
-sc_sp_pt2:  lda #$3780>>6
-            sta $07fe
-sc_sp_pt3:  lda #$00
-            sta $07ff
+
+
+sc_sp_pt0:  ldy #03740>>6
+            sty sc_sp_pt00+1
+            iny
+            sty $0ffc
+sc_sp_pt1:  ldy #$3740>>6
+            sty $07fd
+            iny
+            sty $0ffd
+sc_sp_pt2:  ldy #$3780>>6
+            sty $07fe
+            iny
+            sty $0ffe
+sc_sp_pt3:  ldy #$3780>>6
+            sty $07ff
+            iny
+            sty $0fff
             lda #$00
             sta $d017
             sta $d01d
@@ -394,9 +410,10 @@ sp0_xp:     lda #$e0
             sty $d020
             sty $d021
             sty $d01c
-sc_sp_pt0:  lda #0
+            lda #$7b
+            sta $d011
+sc_sp_pt00: lda #0
             sta $07fc
-;            sty $d01d
 
             nop
             lda #$c2
@@ -404,8 +421,8 @@ sc_sp_pt0:  lda #0
 
             lda #%11010000
             sta $d010
-            lda #$00
-            sta $d017
+            ; lda #$00
+            ; sta $d017
 
             ldy #37
             dey
@@ -480,16 +497,26 @@ loop_r:
             jsr timing2+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            ldx #$32
+            stx $d018
+            ldx #<vic16_2+1
+            jsr timing2+6+8
             sty vic16_2
             sta vic16_2
             jsr timing2+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            inc $07fe
+            inc $07ff
+            inc $07fc
+            inc $07fd
+            jsr timing2+6+24
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            ldx #$12
+            stx $d018
+            ldx #<vic16_2+1
+            jsr timing2+6+8
             sty vic16_2
             sta vic16_2-(vic16_2&$ff)-1,x
             sty vic16_2
@@ -536,12 +563,17 @@ loop_r:
             sty vic16_2
             sta vic16_2
             jsr timing2+6
-            lda #$3b
+            lda #$7b
             sta $d011
             lda #$18
             sta $d018
             lda #$d8
             sta $d016
+            ldy #$0a
+            dey 
+            bne *-1
+            lda #$3b
+            sta $d011
             jmp r_irq_ack
 ; 32
 ; 18
@@ -625,7 +657,7 @@ set_sprites:
 scroll:
             lda scr_cnt
             sec
-            sbc #1
+            sbc #3
             and #7
             sta scr_cnt
             bcs wait_delay
@@ -715,7 +747,10 @@ BLOCK       set REPTN
             rts
 ; ------------------------------------------------------
 write_to_font:
-            dec $d020
+            IFD debug
+                dec $d020
+            endif
+
             ldx #0
 
             jsr move_text
@@ -791,12 +826,14 @@ write_to_font:
                 sta (dt_pt1),y
                 iny 
                 sta (dt_pt2),y
-                IF REPTN==21
+
+                IF ((REPTN+1)%21)==0
                     iny
                 ENDIF
                 IF REPTN<39
                     iny
                 ENDIF
+
                 sty yr0
 
                 ldy yr1
@@ -861,7 +898,7 @@ write_to_font:
                 sta (dt_pt1),y
                 iny 
                 sta (dt_pt2),y
-                IF REPTN==21
+                IF ((REPTN+1)%21)==0
                     iny
                 ENDIF
                 IF REPTN<39
@@ -887,7 +924,9 @@ write_to_font:
             lda #5
             and #7
             sta spr_dt_cnt
-            inc $d020
+            IFD debug
+                inc $d020
+            ENDIF
             rts
 ; -------------------------------------------------------------
 move_text:
