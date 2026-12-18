@@ -290,7 +290,7 @@ irq_list:
             dc.b <scr_irq0, >scr_irq0, $00, $80, $ff,$ff
             dc.b <r_irq_t0, >r_irq_t0, $a6, $00, <hand_sb_0, >hand_sb_0
             ; dc.b <r_irq_t0, >r_irq_t0, $c8, $00, <scroll_sb_0, >scroll_sb_0
-            dc.b <r_irq_t0, >r_irq_t0, $f0, $00, <temp, >temp
+            ; dc.b <r_irq_t0, >r_irq_t0, $f0, $00, <temp, >temp
             dc.b $ff, $ff, $ff
 ; -------------------------------------------------------------
 timing:
@@ -431,15 +431,18 @@ sc_sp_pt00: lda #0
             lda scr_cnt
             ora #$08
             ldy #$01 ;7
-            ldx #$1b
+            ldx #$7b
             stx $d011
             ldx #$12
             stx $d018
 vic16_2=$d016
-            ldx #<vic16_2+1
 loop_r:
-            sty vic16_2
-            sta vic16_2-(vic16_2&$ff)-1,x
+            ldx #$1b
+            stx $d011
+            ldx #<vic16_2+1
+            bit $ea
+            ; sty $d024
+            ; sta $d024-($d024&$ff)-1,x
             sty vic16_2
             sta vic16_2
             jsr timing2+6
@@ -569,14 +572,35 @@ loop_r:
             sta $d018
             lda #$d8
             sta $d016
-            ldy #$0a
+            ldy #$15
             dey 
             bne *-1
             lda #$3b
             sta $d011
+            ldy #$0a
+            sty $d020
+            sty $d021
+            dey 
+            bne *-1
+            bit $eaea
+            nop
+            sty $d020
+            sty $d021
+
+            ; temp 
+            lda #$fa
+            cmp $d012
+            bne *-3
+            lda $d011
+            and #$37
+            sta $d011
+            ldy #$0a*3
+            dey
+            bne *-1
+            ora #$08
+            sta $d011            
             jmp r_irq_ack
-; 32
-; 18
+
 set_new_sprite:
             ldx #$c2+21
             stx $d009
@@ -827,7 +851,7 @@ write_to_font:
                 iny 
                 sta (dt_pt2),y
 
-                IF ((REPTN+1)%21)==0
+                IF ((REPTN+2)%21)==0
                     iny
                 ENDIF
                 IF REPTN<39
@@ -898,7 +922,7 @@ write_to_font:
                 sta (dt_pt1),y
                 iny 
                 sta (dt_pt2),y
-                IF ((REPTN+1)%21)==0
+                IF ((REPTN+2)%21)==0
                     iny
                 ENDIF
                 IF REPTN<39
@@ -1088,34 +1112,34 @@ setup:
             rts
 spr_dt_ptr_l:
             rept 6
-                dc.b <($3680+REPTN*$80)
+                dc.b <($3683+REPTN*$80)
             endr
             rept 6
-                dc.b <($3680+REPTN*$80)
+                dc.b <($3683+REPTN*$80)
             endr
 
 spr_dt_ptr_h:
             rept 6
-                dc.b >($3680+REPTN*$80)
+                dc.b >($3683+REPTN*$80)
             endr
             rept 6
-                dc.b >($3680+REPTN*$80)
+                dc.b >($3683+REPTN*$80)
             endr
 
 spr_dt_ptr2_l:
             rept 6
-                dc.b <($3980+REPTN*$80)
+                dc.b <($3983+REPTN*$80)
             endr
             rept 6
-                dc.b <($3980+REPTN*$80)
+                dc.b <($3983+REPTN*$80)
             endr
 
 spr_dt_ptr2_h:
             rept 6
-                dc.b >($3980+REPTN*$80)
+                dc.b >($3983+REPTN*$80)
             endr
             rept 6
-                dc.b >($3980+REPTN*$80)
+                dc.b >($3983+REPTN*$80)
             endr
 
 
@@ -1123,11 +1147,11 @@ spr_dt_ptr2_h:
 
 font_offs_l:
                 rept 256
-                    dc.b <(font_base+REPTN*8)
+                    dc.b <(font_base+1+REPTN*8)
                 endr
 font_offs_h:
                 rept 256
-                    dc.b >(font_base+REPTN*8)
+                    dc.b >(font_base+1+REPTN*8)
                 endr
 ; -------------------------------------------------------------
             include "font.inc"
