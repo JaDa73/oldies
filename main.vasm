@@ -110,6 +110,8 @@ start::
             bit $dd0d
             lda #$0f
             sta $d019
+            lda #$00
+            sta $d01a 
             lda #<irq
             sta $fffe
             lda #>irq
@@ -331,7 +333,7 @@ hand_sb_0:
             sta $d006
             lda #$0a
             sta $d010
-            ldx #$0ec0>>6
+            ldx #$0e40>>6
             stx $07f9
             inx
             stx $07fa
@@ -647,27 +649,6 @@ scroll_sb_0:
             sta $d016
             jmp r_irq_ack
 ; -------------------------------------------------------------
-temp:       lda #$3b
-            sta $d011
-            lda #$18
-            sta $d018
-            lda #$d8
-            sta $d016
-            lda #$fa
-            cmp $d012
-            bne *-3
-            lda $d011
-            and #$37
-            sta $d011
-            ldy #$0a*3
-            dey
-            bne *-1
-            ora #$08
-            sta $d011
-            lda #$00
-            sta $d015
-            jmp r_irq_ack
-; -------------------------------------------------------------
 set_sprites:
             rept 8
                 sta $d000+REPTN*2
@@ -913,6 +894,57 @@ move_text:
             endr
             rts
 ; -------------------------------------------------------------
+action:     dc.w joy_action
+tick:       dc.w 0
+
+sm0:
+            inc tick
+            bne *+5
+            inc tick+1
+            jmp (action)
+joy_action:
+            lda $dc00
+            lsr
+            bcc sm0_n1
+; up            
+            lda #<joy_action
+            sta action
+            lda #>joy_action
+            sta action+1
+            rts
+; down
+sm0_n1:     lsr
+            bcc sm0_n2
+            lda #<joy_action
+            sta action
+            lda #>joy_action
+            sta action+1
+            rts
+; left
+sm0_n2:     lsr
+            bcc sm0_n3
+            lda #<left
+            sta action
+            lda #>left
+            sta action+1
+            rts
+; right            
+sm0_n3:     lsr
+            bcc sm0_n4
+            lda #<left
+            sta action
+            lda #>left
+            sta action+1
+            rts
+; fire
+sm0_n4:
+            ; lsr
+            ; bcc no_action
+
+            rts
+left:       rts
+right:      rts   
+; -------------------------------------------------------------
 setup:
             ldx #2
             lda #0
@@ -979,9 +1011,6 @@ setup:
             cmp #$3c
             bne .map_clr
 
-
-
-
             lda #$d8
             sta $d016
             lda #$18
@@ -1010,7 +1039,7 @@ setup:
             sta $07fe
             sta $07ff
             ldx #0
-.scr:       lda #$ff-55
+.scr:       lda #$c5
             sta $06d0,x
             lda #$05
             sta $dad0,x
