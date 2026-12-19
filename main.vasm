@@ -1,6 +1,7 @@
 font_base       = $0800
 scroll_base     = $06d0
 scr_spr_base    = $3680
+debug=1
 ; ------------------------------
     zero
     IFND reserved
@@ -795,7 +796,7 @@ write_to_font:
             sta dt_pt20_l
             lda spr_dt_ptr_h,x
             sta dt_pt0_h
-            adc #2
+            adc #3
             sta dt_pt20_h
 
             inx
@@ -857,7 +858,7 @@ endif
 
             ldy #0
             rept 40
-                ldy #(REPTN*3)+((REPTN)/21)
+                ldy #(REPTN*3)+((REPTN+1)/21)
                 lda (dt_pt0),y
                 pha
                 ldy #REPTN
@@ -865,7 +866,7 @@ endif
                 tax
                 pla
                 sta (fnt_p),y
-                ldy #(REPTN*3)+((REPTN)/21)                
+                ldy #(REPTN*3)+((REPTN+1)/21)                
                 lda column_char_bfr+REPTN
                 sta (dt_pt0),y
                 sta (dt_pt1),y
@@ -1046,17 +1047,17 @@ setup:
             rts
 spr_dt_ptr_l:
             rept 6
-                dc.b <($3680+REPTN*$80)
+                dc.b <($3683+REPTN*$80)
             endr
             rept 6
-                dc.b <($3680+REPTN*$80)
+                dc.b <($3683+REPTN*$80)
             endr
 spr_dt_ptr_h:
             rept 6
-                dc.b >($3680+REPTN*$80)
+                dc.b >($3683+REPTN*$80)
             endr
             rept 6
-                dc.b >($3680+REPTN*$80)
+                dc.b >($3683+REPTN*$80)
             endr
 ; spr_dt_ptr2_l:
 ;             rept 6
