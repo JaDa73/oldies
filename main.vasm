@@ -5,7 +5,7 @@ scr_spr_base    = $3680
     zero
     IFND reserved
 reserved:       ds.w    1
-    ENDIF                
+    ENDIF
 irq_num:        ds.b    1
 irq_ptr:
 irq_ptr_l:      ds.b    1
@@ -36,15 +36,26 @@ pixel_cnt:      ds.b    1
 column_char_bfr: ds.b   40
 ; ------------------------------
 spr_dt_cnt:     ds.b    1
-dt_pt0:         
+dt_pt0:
 dt_pt0_l:       ds.b    1
 dt_pt0_h:       ds.b    1
-dt_pt1:         
+dt_pt1:
 dt_pt1_l:       ds.b    1
 dt_pt1_h:       ds.b    1
-dt_pt2:         
+dt_pt2:
 dt_pt2_l:       ds.b    1
 dt_pt2_h:       ds.b    1
+
+dt_pt20:
+dt_pt20_l:      ds.b    1
+dt_pt20_h:      ds.b    1
+dt_pt21:
+dt_pt21_l:      ds.b    1
+dt_pt21_h:      ds.b    1
+dt_pt22:
+dt_pt22_l:      ds.b    1
+dt_pt22_h:      ds.b    1
+
 ; ------------------------------
 yr0:            ds.b    1
 yr1:            ds.b    1
@@ -565,21 +576,21 @@ loop_r:
             lda #$d8
             sta $d016
             ldy #$15
-            dey 
+            dey
             bne *-1
             lda #$3b
             sta $d011
             ldy #$0a
             sty $d020
             sty $d021
-            dey 
+            dey
             bne *-1
             bit $eaea
             nop
             sty $d020
             sty $d021
 
-            ; temp 
+            ; temp
             lda #$fa
             cmp $d012
             bne *-3
@@ -590,7 +601,7 @@ loop_r:
             dey
             bne *-1
             ora #$08
-            sta $d011            
+            sta $d011
             jmp r_irq_ack
 
 set_new_sprite:
@@ -603,7 +614,7 @@ set_new_sprite:
             bit $eaea
             bit $eaea
             ldx #<vic16_2+1
-            rts         
+            rts
 timing2:
             cpy #$c0
             cpy #$c0
@@ -765,7 +776,7 @@ BLOCK       set REPTN
 write_to_font:
             IFD debug
                 dec $d020
-            endif
+            ENDIF
 
             ldx #0
 
@@ -776,121 +787,63 @@ write_to_font:
             sta fnt_p_l
             lda font_offs_h,x
             sta fnt_p_h
-            txa
+
             clc
-            adc #10
-            cmp #210
-            bcc *+4
-            sbc #210
-            tax
-            lda font_offs_l,x
-            sta fnt_p2_l
-            lda font_offs_h,x
-            sta fnt_p2_h
-
             ldx spr_dt_cnt
             lda spr_dt_ptr_l,x
             sta dt_pt0_l
+            sta dt_pt20_l
             lda spr_dt_ptr_h,x
             sta dt_pt0_h
-            inx 
-            lda spr_dt_ptr_l,x
-            sta dt_pt1_l
-            lda spr_dt_ptr_h,x
-            sta dt_pt1_h
-            inx 
-            lda spr_dt_ptr_l,x
-            sta dt_pt2_l
-            asl
-            tay            
-            lda spr_dt_ptr_h,x
-            sta dt_pt2_h
-            rol
-            pha
-            tya
-            asl
-            pla 
-            rol
-            sta sc_sp_pt3+1
+            adc #2
+            sta dt_pt20_h
 
             inx
-            inx 
+            lda spr_dt_ptr_l,x
+            adc #1
+            sta dt_pt1_l
+            sta dt_pt21_l
+            lda spr_dt_ptr_h,x
+            sta dt_pt1_h
+            adc #3
+            sta dt_pt21_h
+
             inx
             lda spr_dt_ptr_l,x
+            adc #2
+            sta dt_pt2_l
+            sta dt_pt22_l
             asl
+            php
             tay
+            clc
             lda spr_dt_ptr_h,x
-            rol
-            tax
-            tya
-            asl
-            txa
-            rol
-            sta sc_sp_pt2+1
-
-            ldy #0
-            sty yr0
-            sty yr1
-            ldx #0
-            rept 40
-                ldy yr0
-                lda (dt_pt0),y
-                tax
-                lda column_char_bfr+REPTN
-                sta (dt_pt0),y
-                iny 
-                sta (dt_pt1),y
-                iny 
-                sta (dt_pt2),y
-
-                IF ((REPTN+2)%21)==0
-                    iny
-                ENDIF
-                IF REPTN<39
-                    iny
-                ENDIF
-
-                sty yr0
-
-                ldy yr1
-                txa
-                sta (fnt_p),y
-                iny
-                sty yr1
-            endr
-
-            ldx spr_dt_cnt
-            lda spr_dt_ptr2_l,x
-            sta dt_pt0_l
-            lda spr_dt_ptr2_h,x
-            sta dt_pt0_h
-            inx 
-            lda spr_dt_ptr2_l,x
-            sta dt_pt1_l
-            lda spr_dt_ptr2_h,x
-            sta dt_pt1_h
-            inx 
-            lda spr_dt_ptr2_l,x
-            sta dt_pt2_l
-            asl
-            tay            
-            lda spr_dt_ptr2_h,x
             sta dt_pt2_h
+            adc #3
+            sta dt_pt22_h
+            plp
             rol
             pha
             tya
             asl
-            pla 
+            pla
             rol
             sta sc_sp_pt1+1
-
+            sec
+            sbc #$0c
+            sta sc_sp_pt3+1
+endif
             inx
-            inx 
             inx
-            lda spr_dt_ptr2_l,x
+            inx
+            lda spr_dt_ptr_l,x
             asl
+            php
             tay
-            lda spr_dt_ptr2_h,x
+            clc
+            lda spr_dt_ptr_h,x
+            adc #3
+            plp
             rol
             tax
             tya
@@ -898,29 +851,29 @@ write_to_font:
             txa
             rol
             sta sc_sp_pt0+1
+            sec
+            sbc #$0c
+            sta sc_sp_pt2+1
 
             ldy #0
-            sty yr0
-            sty yr1
-            ldx #0
             rept 40
-                ldy yr1
-                lda (fnt_p2),y
-                iny
-                sty yr1
-                ldy yr0
+                ldy #(REPTN*3)+((REPTN)/21)
+                lda (dt_pt0),y
+                pha
+                ldy #REPTN
+                lda (fnt_p),y
+                tax
+                pla
+                sta (fnt_p),y
+                ldy #(REPTN*3)+((REPTN)/21)                
+                lda column_char_bfr+REPTN
                 sta (dt_pt0),y
-                iny 
                 sta (dt_pt1),y
-                iny 
                 sta (dt_pt2),y
-                IF ((REPTN+2)%21)==0
-                    iny
-                ENDIF
-                IF REPTN<39
-                    iny
-                ENDIF
-                sty yr0
+                txa
+                sta (dt_pt20),y
+                sta (dt_pt21),y
+                sta (dt_pt22),y
             endr
 
             ldy txt_num
@@ -928,7 +881,7 @@ write_to_font:
                 sty scroll_base+$27+(REPTN*$28)
                 iny
             endr
-            cpy #210
+            cpy #200
             bcc *+4
             ldy #0
             sty txt_num
@@ -1026,7 +979,6 @@ setup:
             cmp #$3c
             bne .map_clr
 
-
             lda #$d8
             sta $d016
             lda #$18
@@ -1083,53 +1035,51 @@ setup:
             sta txt_p_h
 
             ldx #0
-.spr_mv_loop:            
-            lda spr_m,x
-            sta $0ec0,x
-            inx 
-            cpx #spr_m_end-spr_m
-            bne .spr_mv_loop
+; .spr_mv_loop:
+;             lda spr_m,x
+;             sta $0ec0,x
+;             inx
+;             cpx #spr_m_end-spr_m
+;             bne .spr_mv_loop
             lda #SID_START_SONG
             jsr SID_INIT
             rts
 spr_dt_ptr_l:
             rept 6
-                dc.b <($3683+REPTN*$80)
+                dc.b <($3680+REPTN*$80)
             endr
             rept 6
-                dc.b <($3683+REPTN*$80)
+                dc.b <($3680+REPTN*$80)
             endr
 spr_dt_ptr_h:
             rept 6
-                dc.b >($3683+REPTN*$80)
+                dc.b >($3680+REPTN*$80)
             endr
             rept 6
-                dc.b >($3683+REPTN*$80)
+                dc.b >($3680+REPTN*$80)
             endr
-
-spr_dt_ptr2_l:
-            rept 6
-                dc.b <($3983+REPTN*$80)
-            endr
-            rept 6
-                dc.b <($3983+REPTN*$80)
-            endr
-
-spr_dt_ptr2_h:
-            rept 6
-                dc.b >($3983+REPTN*$80)
-            endr
-            rept 6
-                dc.b >($3983+REPTN*$80)
-            endr
+; spr_dt_ptr2_l:
+;             rept 6
+;                 dc.b <($3983+REPTN*$80)
+;             endr
+;             rept 6
+;                 dc.b <($3983+REPTN*$80)
+;             endr
+; spr_dt_ptr2_h:
+;             rept 6
+;                 dc.b >($3983+REPTN*$80)
+;             endr
+;             rept 6
+;                 dc.b >($3983+REPTN*$80)
+;             endr
 font_offs_l:
-                rept 256
-                    dc.b <(font_base+1+REPTN*8)
-                endr
+            rept 256
+                dc.b <(font_base+1+REPTN*8)
+            endr
 font_offs_h:
-                rept 256
-                    dc.b >(font_base+1+REPTN*8)
-                endr
+            rept 256
+                dc.b >(font_base+1+REPTN*8)
+            endr
 ; -------------------------------------------------------------
             include "font.inc"
 scroll_text:

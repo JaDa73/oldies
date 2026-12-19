@@ -9,7 +9,7 @@ SCROLLTEXT_BIN  := build/scrolltext.bin
 SID_INC 		= $(INCDIR)/sid.inc
 SID_BIN 		= $(BUILDDIR)/sid.bin
 SID_SID 		= $(PWD)/assets/sng/Old_Molly_V100.sid
-SPRITES			:= $(PWD)/m_sprite.dasm
+SPRITES			:= $(PWD)/m_sprite.dasm $(PWD)/hand_lower_r0.dasm
 SPR_M			= $(BUILDDIR)/spr_m.bin
 
 .PHONY: all
