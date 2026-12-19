@@ -1,7 +1,6 @@
 font_base       = $0800
 scroll_base     = $06d0
 scr_spr_base    = $3680
-debug=1
 ; ------------------------------
     zero
     IFND reserved
@@ -31,7 +30,6 @@ fnt_p_h:        ds.b    1
 fnt_p2:
 fnt_p2_l:       ds.b    1
 fnt_p2_h:       ds.b    1
-
 columns_left:   ds.b    1
 pixel_cnt:      ds.b    1
 column_char_bfr: ds.b   40
@@ -77,7 +75,8 @@ cmap:
             incbin "build/320x200.prg",9002,1000
 
             section spr_hand,DATA
-spr_m:      incbin "build/spr_m.bin"
+spr_m:      
+            incbin "build/spr_m.bin"
 spr_m_end:
             section sid,DATA
             include "include/sid.inc"
@@ -238,12 +237,12 @@ scr_irq0:
             lda #$00
             sta $d010
 
-            IFD debug
+            IF DEBUG
                 dec $d020
             ENDIF
             jsr SID_PLAY
             jsr scroll
-            IFD debug
+            IF DEBUG
                 inc $d020
             ENDIF
 
@@ -297,7 +296,7 @@ sc_sp_pt3:  ldy #$3780>>6
 ; } irq_list[];
 
 irq_list:
-            dc.b <scr_irq0, >scr_irq0, $00, $80, $ff,$ff
+            dc.b <scr_irq0, >scr_irq0, $20, $80, $ff,$ff
             dc.b <r_irq_t0, >r_irq_t0, $a6, $00, <hand_sb_0, >hand_sb_0
             dc.b $ff, $ff, $ff
 ; -------------------------------------------------------------
@@ -775,7 +774,7 @@ BLOCK       set REPTN
             rts
 ; ------------------------------------------------------
 write_to_font:
-            IFD debug
+            IF DEBUG
                 dec $d020
             ENDIF
 
@@ -894,7 +893,7 @@ endif
             lda #5
             and #7
             sta spr_dt_cnt
-            IFD debug
+            IF DEBUG
                 inc $d020
             ENDIF
             rts
@@ -980,6 +979,9 @@ setup:
             cmp #$3c
             bne .map_clr
 
+
+
+
             lda #$d8
             sta $d016
             lda #$18
@@ -1008,7 +1010,7 @@ setup:
             sta $07fe
             sta $07ff
             ldx #0
-.scr:       lda #$ff-5
+.scr:       lda #$ff-55
             sta $06d0,x
             lda #$05
             sta $dad0,x
@@ -1023,6 +1025,7 @@ setup:
             rept 5
                 sta column_bfr+REPTN
             endr
+
             lda #$00
             sta columns_left
             sta pixel_cnt
@@ -1035,13 +1038,18 @@ setup:
             lda #>scroll_text
             sta txt_p_h
 
+.spr_m_size=(spr_m_end-spr_m)>>2
+
             ldx #0
-; .spr_mv_loop:
-;             lda spr_m,x
-;             sta $0ec0,x
-;             inx
-;             cpx #spr_m_end-spr_m
-;             bne .spr_mv_loop
+.spr_mv_loop:
+            rept 4
+                lda spr_m+(REPTN*.spr_m_size),x
+                sta $0e40+(REPTN*.spr_m_size),x
+            endr 
+            inx
+            cpx #.spr_m_size
+            bne .spr_mv_loop
+
             lda #SID_START_SONG
             jsr SID_INIT
             rts
@@ -1059,20 +1067,6 @@ spr_dt_ptr_h:
             rept 6
                 dc.b >($3683+REPTN*$80)
             endr
-; spr_dt_ptr2_l:
-;             rept 6
-;                 dc.b <($3983+REPTN*$80)
-;             endr
-;             rept 6
-;                 dc.b <($3983+REPTN*$80)
-;             endr
-; spr_dt_ptr2_h:
-;             rept 6
-;                 dc.b >($3983+REPTN*$80)
-;             endr
-;             rept 6
-;                 dc.b >($3983+REPTN*$80)
-;             endr
 font_offs_l:
             rept 256
                 dc.b <(font_base+1+REPTN*8)
