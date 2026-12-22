@@ -4,6 +4,7 @@ scr_spr_base    = $3680
 ; ------------------------------
     zero
     IFND reserved
+    rsreset
 reserved:       ds.w    1
     ENDIF
 irq_num:        ds.b    1
@@ -75,7 +76,7 @@ cmap:
             incbin "build/320x200.prg",9002,1000
 
             section spr_hand,DATA
-spr_m:      
+spr_m:
             incbin "build/spr_m.bin"
 spr_m_end:
             section sid,DATA
@@ -111,7 +112,7 @@ start::
             lda #$0f
             sta $d019
             lda #$00
-            sta $d01a 
+            sta $d01a
             lda #<irq
             sta $fffe
             lda #>irq
@@ -302,14 +303,6 @@ irq_list:
             dc.b <r_irq_t0, >r_irq_t0, $a6, $00, <hand_sb_0, >hand_sb_0
             dc.b $ff, $ff, $ff
 ; -------------------------------------------------------------
-timing:
-            bit $eaea
-            bit $eaea
-            ldy #$05
-            dey
-            bne *-1
-            rts
-; -------------------------------------------------------------
 vic16=$d016
 col38=$d7
 col40=$d8
@@ -348,64 +341,64 @@ hand_sb_0:
             nop
             sta vic16
             stx vic16
-            jsr timing
+            jsr timing+4
             sta vic16
             stx vic16
             bit $ea
             sta vic16
             stx vic16
-            jsr timing
+            jsr timing+4
             sta vic16
             stx vic16
-            jsr timing
+            jsr timing+4
             sta vic16
             stx vic16
-            jsr timing
+            jsr timing+4
             sta vic16
             stx vic16
-            jsr timing
+            jsr timing+4
             sta vic16
             stx vic16
-            jsr timing
+            jsr timing+4
             sta vic16
             stx vic16
-            jsr timing
+            jsr timing+4
             sta vic16
             stx vic16
-            jsr timing
-            sta vic16
-            stx vic16
-            bit $ea
-            sta vic16
-            stx vic16
-            jsr timing
-            sta vic16
-            stx vic16
-            jsr timing
-            sta vic16
-            stx vic16
-            jsr timing
-            sta vic16
-            stx vic16
-            jsr timing
-            sta vic16
-            stx vic16
-            jsr timing
-            sta vic16
-            stx vic16
-            jsr timing
-            sta vic16
-            stx vic16
-            jsr timing
+            jsr timing+4
             sta vic16
             stx vic16
             bit $ea
             sta vic16
             stx vic16
-            jsr timing
+            jsr timing+4
             sta vic16
             stx vic16
-            jsr timing
+            jsr timing+4
+            sta vic16
+            stx vic16
+            jsr timing+4
+            sta vic16
+            stx vic16
+            jsr timing+4
+            sta vic16
+            stx vic16
+            jsr timing+4
+            sta vic16
+            stx vic16
+            jsr timing+4
+            sta vic16
+            stx vic16
+            jsr timing+4
+            sta vic16
+            stx vic16
+            bit $ea
+            sta vic16
+            stx vic16
+            jsr timing+4
+            sta vic16
+            stx vic16
+            jsr timing+4
             sta vic16
             stx vic16
             ldy #$0a
@@ -450,148 +443,153 @@ loop_r:
             bit $ea
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
             jsr set_new_sprite
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2-(vic16_2&$ff)-1,x
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2-(vic16_2&$ff)-1,x
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
             ldx #$32
             stx $d018
             ldx #<vic16_2+1
-            jsr timing2+6+8
+            jsr timing+6+8
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
             inc $07fe
             inc $07ff
             inc $07fc
             inc $07fd
-            jsr timing2+6+24
+            jsr timing+6+24
             sty vic16_2
             sta vic16_2
             ldx #$12
             stx $d018
             ldx #<vic16_2+1
-            jsr timing2+6+8
+            jsr timing+6+8
             sty vic16_2
             sta vic16_2-(vic16_2&$ff)-1,x
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2-(vic16_2&$ff)-1,x
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
+            jsr timing+6
             sty vic16_2
             sta vic16_2
-            jsr timing2+6
-            lda #$7b
-            sta $d011
-            lda #$18
-            sta $d018
-            lda #$d8
-            sta $d016
-            ldy #$15
-            dey
+            jsr timing+6
+            ldx #$7b
+            stx $d011
+            ldx #$18
+            stx $d018
+            ldx #$d8
+            stx $d016
+            ldx #$15
+            dex
             bne *-1
-            lda #$3b
-            sta $d011
-            ldy #$0a
-            sty $d020
-            sty $d021
-            dey
+            ldx #$3b
+            stx $d011
+            ldx #$0a
+            stx $d020
+            stx $d021
+            dex
             bne *-1
             bit $eaea
             nop
-            sty $d020
-            sty $d021
-
+            stx $d020
+            stx $d021
+            ldx #$09
+            dex
+            bne *-1
+; d012 @e4
+            dec $d020
+            inc $d020
             ; temp
             lda #$fa
             cmp $d012
@@ -617,7 +615,8 @@ set_new_sprite:
             bit $eaea
             ldx #<vic16_2+1
             rts
-timing2:
+; -------------------------------------------------------------
+timing:
             cpy #$c0
             cpy #$c0
             cpy #$c0
@@ -638,16 +637,7 @@ timing2:
             cpy #$24
             nop
             rts
-; -------------------------------------------------------------
-scroll_sb_0:
-            lda #$1b
-            sta $d011
-            lda #$12
-            sta $d018
-            lda scr_cnt
-            ora #$08
-            sta $d016
-            jmp r_irq_ack
+; = 44            
 ; -------------------------------------------------------------
 set_sprites:
             rept 8
@@ -846,7 +836,7 @@ endif
                 tax
                 pla
                 sta (fnt_p),y
-                ldy #(REPTN*3)+((REPTN+1)/21)                
+                ldy #(REPTN*3)+((REPTN+1)/21)
                 lda column_char_bfr+REPTN
                 sta (dt_pt0),y
                 sta (dt_pt1),y
@@ -906,7 +896,7 @@ joy_action:
             lda $dc00
             lsr
             bcc sm0_n1
-; up            
+; up
             lda #<joy_action
             sta action
             lda #>joy_action
@@ -928,7 +918,7 @@ sm0_n2:     lsr
             lda #>left
             sta action+1
             rts
-; right            
+; right
 sm0_n3:     lsr
             bcc sm0_n4
             lda #<left
@@ -943,7 +933,7 @@ sm0_n4:
 
             rts
 left:       rts
-right:      rts   
+right:      rts
 ; -------------------------------------------------------------
 setup:
             ldx #2
@@ -1074,7 +1064,7 @@ setup:
             rept 4
                 lda spr_m+(REPTN*.spr_m_size),x
                 sta $0e40+(REPTN*.spr_m_size),x
-            endr 
+            endr
             inx
             cpx #.spr_m_size
             bne .spr_mv_loop
