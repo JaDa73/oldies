@@ -1,17 +1,23 @@
         org $0900
-
 start::
         sei
-        lda #<c5bb
-        ldx #>c5bb
-        jsr c005
+        jsr init
 loop:        
         lda #$50
         cmp $d012
         bne *-3
         
+        dec $d020
         jsr c002
+        inc $d020
         jmp loop
+
+        org $0a00
+init:
+        lda #<c5bb
+        ldx #>c5bb
+        jsr c005
+        rts
 
         org $1000
 
@@ -305,10 +311,10 @@ c29e:    bpl c28d
 c2a0:    lda $ae
 c2a2:    clc
 c2a3:    adc #$04
-c2a5:    sta c533+6
+c2a5:    sta c536+3
 c2a8:    lda $af
 c2aa:    adc #$00
-c2ac:    sta c533+3
+c2ac:    sta c536
 c2af:    ldx #$7e
 c2b1:    ldy #$00
 c2b3:    lda ($ae),y
@@ -340,6 +346,7 @@ c2e6:    lda c503-1,x
 c2e9:    bne c2f6
 c2eb:    lda #$01
 c2ed:    sta c503-1,x
+
 c2f0:    lda c52b+4
 c2f3:    sta c51b+2,x
 c2f6:    dec c51b+2,x
@@ -543,10 +550,6 @@ c4b2:    sta c5a3-2,x
 c4b5:    bcs c4aa
 c4b7:    dec c5a3-1,x
 c4ba:    rts
-
-        org $4000
-      ;  include "ben_daglish_data.vasm"        
-
 c4bb:	dc.b $08,$06,$00,$00,$08,$00,$00,$00
 c4c3:	dc.b $03,$48,$41,$00,$00,$00,$00,$06
 c4cb:	dc.b $27,$41,$00,$00,$00,$00,$21,$02
