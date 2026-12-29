@@ -1,0 +1,954 @@
+        org $0900
+
+start::
+        sei
+        lda #<c5bb
+        ldx #>c5bb
+        jsr c005
+loop:        
+        lda #$50
+        cmp $d012
+        bne *-3
+        
+        jsr c002
+        jmp loop
+
+        org $1000
+
+c000:	dc.b	$01
+c001:	dc.b	$01
+
+c002:    jmp c00d
+c005:    sta $ae
+c007:    stx $af
+c009:    jmp c281
+c00c:    rts
+c00d:    lda c000
+c010:    beq c00c
+c012:    jsr c021
+c015:    ldx #$18
+c017:    lda c59f,x
+c01a:    sta $d400,x
+c01d:    dex
+c01e:    bpl c017
+c020:    rts
+c021:    inc c4bb+4
+c024:    ldx #$00
+c026:    ldy c53c+3,x
+c029:    sty $ac
+c02b:    stx $ad
+c02d:    lda c4c3,y
+c030:    clc
+c031:    adc c4c3-3,x
+c034:    sta c4c3,y
+c037:    inc c4eb+2,x
+c03a:    lda c4eb+2,x
+c03d:    cmp c4c3+4,y
+c040:    bcc c052
+c042:    lda c4f3-3,x
+c045:    clc
+c046:    adc #$01
+c048:    and #$03
+c04a:    sta c4f3-3,x
+c04d:    lda #$01
+c04f:    sta c4eb+2,x
+c052:    lda c4db+2,y
+c055:    clc
+c056:    adc #$01
+c058:    sta c4db+2,y
+c05b:    lda c533+6,x
+c05e:    sta $aa
+c060:    lda c533+3,x
+c063:    sta $ab
+c065:    ldy #$00
+c067:    lda ($aa),y
+c069:    sec
+c06a:    sbc #$01
+c06c:    cmp #$1f
+c06e:    bcs c08d
+c070:    asl a
+c071:    tay
+c072:    lda c55b+4,y
+c075:    sta c084+1
+c078:    lda c55b+5,y
+c07b:    sta c084+2
+c07e:    ldy #$01
+c080:    lda ($aa),y
+c082:    ldy $ac
+c084:    jsr c3ac
+c087:    jsr c48f
+c08a:    jmp c065
+c08d:    ldx $ac
+c08f:    ldy $ad
+c091:    lda c4c3,x
+c094:    bne c099
+c096:    jmp c163
+c099:    lda c4db+2,x
+c09c:    cmp c4db+1,x
+c09f:    bcc c0a9
+c0a1:    lda c4d3+5,x
+c0a4:    beq c0a9
+c0a6:    jsr c42a
+c0a9:    lda c4fb+4,y
+c0ac:    cmp #$ff
+c0ae:    bne c0b6
+c0b0:    jsr c49b
+c0b3:    jmp c0eb
+c0b6:    pha
+c0b7:    and #$0f
+c0b9:    sta c4bb+1
+c0bc:    pla
+c0bd:    and #$f0
+c0bf:    lsr a
+c0c0:    lsr a
+c0c1:    lsr a
+c0c2:    lsr a
+c0c3:    sta c4bb
+c0c6:    lda c4fb+1,y
+c0c9:    beq c0db
+c0cb:    jsr c4ab
+c0ce:    lda c5a3-1,x
+c0d1:    cmp c4bb+1
+c0d4:    bcs c0eb
+c0d6:    lda #$00
+c0d8:    jmp c0e8
+c0db:    jsr c49b
+c0de:    lda c5a3-1,x
+c0e1:    cmp c4bb
+c0e4:    bcc c0eb
+c0e6:    lda #$01
+c0e8:    sta c4fb+1,y
+c0eb:    ldy $ad
+c0ed:    jsr c3bc
+c0f0:    lda c4c3+5,x
+c0f3:    beq c12a
+c0f5:    cmp #$06
+c0f7:    bcc c108
+c0f9:    lda c4f3-3,y
+c0fc:    and #$01
+c0fe:    bne c122
+c100:    lda c4c3+5,x
+c103:    sec
+c104:    sbc #$05
+c106:    bpl c11c
+c108:    lda c4db+2,x
+c10b:    cmp #$02
+c10d:    bcc c122
+c10f:    lda c4c3+3,x
+c112:    beq c119
+c114:    cmp c4db+2,x
+c117:    bcc c122
+c119:    lda c4c3+5,x
+c11c:    tay
+c11d:    lda c543-2,y
+c120:    bne c125
+c122:    lda c4c3+2,x
+c125:    sta c5a3,x
+c128:    ldy $ad
+c12a:    lda c4cb-2,x
+c12d:    beq c163
+c12f:    cmp #$02
+c131:    bne c139
+c133:    jsr c47a
+c136:    jmp c163
+c139:    cmp #$04
+c13b:    bne c14a
+c13d:    lda c5a3-1,x
+c140:    clc
+c141:    adc c51b-1,x
+c144:    sta c5a3-1,x
+c147:    jmp c163
+c14a:    lda c4f3-3,y
+c14d:    and #$01
+c14f:    bne c160
+c151:    lda c4d3+6,x
+c154:    sta c5a3-3,x
+c157:    lda c4db-1,x
+c15a:    sta c59f,x
+c15d:    jmp c163
+c160:    jsr c46d
+c163:    ldx $ad
+c165:    ldy $ac
+c167:    dec c533,x
+c16a:    lda c533,x
+c16d:    cmp #$01
+c16f:    bne c181
+c171:    lda c4db,y
+c174:    bne c17e
+c176:    lda c5a3,y
+c179:    and #$fe
+c17b:    sta c5a3,y
+c17e:    jmp c240
+c181:    cmp #$00
+c183:    bne c17e
+c185:    lda c4db,y
+c188:    sec
+c189:    sbc #$01
+c18b:    sta c4db,y
+c18e:    cmp #$ff
+c190:    bne c17e
+c192:    lda #$00
+c194:    sta c4db,y
+c197:    sta $d404,y
+c19a:    sta c5a3-2,y
+c19d:    sta c4f3,x
+c1a0:    sta c4db+2,y
+c1a3:    sta c4f3+3,x
+c1a6:    sta c4fb+1,x
+c1a9:    sta c4f3+6,x
+c1ac:    lda c513+4,x
+c1af:    sta c5a3+1,y
+c1b2:    lda c50b+3,x
+c1b5:    sta c5a3+2,y
+c1b8:    lda c513+1,x
+c1bb:    sta c5a3-1,y
+c1be:    ldy #$00
+c1c0:    lda ($aa),y
+c1c2:    beq c1fb
+c1c4:    cmp #$80
+c1c6:    bcc c201
+c1c8:    clc
+c1c9:    adc c503+5,x
+c1cc:    ldx #$07
+c1ce:    cmp #$8c
+c1d0:    bcc c1d8
+c1d2:    sbc #$0c
+c1d4:    dex
+c1d5:    jmp c1ce
+c1d8:    sbc #$7f
+c1da:    asl a
+c1db:    tay
+c1dc:    lda c543+4,y
+c1df:    sta c533-2
+c1e2:    lda c543+5,y
+c1e5:    sta c533-1
+c1e8:    cpx #$00
+c1ea:    beq c1f6
+c1ec:    lsr c533-2
+c1ef:    ror c533-1
+c1f2:    dex
+c1f3:    jmp c1e8
+c1f6:    ldx $ad
+c1f8:    jmp c201
+c1fb:    sta c533-2
+c1fe:    sta c533-1
+c201:    ldy $ac
+c203:    lda c533-2
+c206:    sta c5a3-3,y
+c209:    sta c4c3,y
+c20c:    lda c533-1
+c20f:    sta c59f,y
+c212:    sta c4c3+1,y
+c215:    ldy #$01
+c217:    lda ($aa),y
+c219:    ldy $ac
+c21b:    sta c533,x
+c21e:    jsr c48f
+c221:    lda c533,x
+c224:    cmp #$ff
+c226:    bne c237
+c228:    lda c4c3+1,y
+c22b:    sta c4db-1,y
+c22e:    lda c4c3,y
+c231:    sta c4d3+6,y
+c234:    jmp c1be
+c237:    lda c50b+6,x
+c23a:    sta c5a3,y
+c23d:    sta c4c3+2,y
+c240:    ldx $ad
+c242:    lda $aa
+c244:    sta c533+6,x
+c247:    lda $ab
+c249:    sta c533+3,x
+c24c:    inx
+c24d:    cpx #$03
+c24f:    bcs c254
+c251:    jmp c026
+c254:    ldy #$00
+c256:    lda ($ae),y
+c258:    clc
+c259:    adc $ae
+c25b:    php
+c25c:    cmp c533+6
+c25f:    bcc c263
+c261:    plp
+c262:    rts
+c263:    iny
+c264:    plp
+c265:    lda ($ae),y
+c267:    adc $af
+c269:    cmp c533+3
+c26c:    bne c280
+c26e:    lda #$00
+c270:    sta c000
+c273:    ldx #$17
+c275:    lda #$00
+c277:    sta c59f,x
+c27a:    sta $d400,x
+c27d:    dex
+c27e:    bpl c277
+c280:    rts
+c281:    lda #$00
+c283:    ldx #$66
+c285:    sta c4bb+2,x
+c288:    dex
+c289:    bpl c285
+c28b:    ldx #$02
+c28d:    lda #$01
+c28f:    sta c16d+1
+c292:    sta c533,x
+c295:    sta c53c,x
+c298:    lda #$ff
+c29a:    sta c4fb+4,x
+c29d:    dex
+c29e:    bpl c28d
+c2a0:    lda $ae
+c2a2:    clc
+c2a3:    adc #$04
+c2a5:    sta c533+6
+c2a8:    lda $af
+c2aa:    adc #$00
+c2ac:    sta c533+3
+c2af:    ldx #$7e
+c2b1:    ldy #$00
+c2b3:    lda ($ae),y
+c2b5:    clc
+c2b6:    adc c536+3
+c2b9:    sta c536+4-$7e,x
+c2bc:    php
+c2bd:    iny
+c2be:    plp
+c2bf:    lda ($ae),y
+c2c1:    adc c536
+c2c4:    sta c536+1-$7e,x
+c2c7:    iny
+c2c8:    inx
+c2c9:    bpl c2b3
+c2cb:    lda #$01
+c2cd:    sta c000
+c2d0:    jmp c273
+c2d3:    sta c5b3+4
+c2d6:    rts
+c2d7:    sta c50b+6,x
+c2da:    rts
+c2db:    sta c513+4,x
+c2de:    rts
+c2df:    sta c50b+3,x
+c2e2:    rts
+c2e3:    sta c52b+4
+c2e6:    lda c503-1,x
+c2e9:    bne c2f6
+c2eb:    lda #$01
+c2ed:    sta c503-1,x
+c2f0:    lda c52b+4
+c2f3:    sta c51b+2,x
+c2f6:    dec c51b+2,x
+c2f9:    lda c51b+2,x
+c2fc:    beq c309
+c2fe:    lda c523,x
+c301:    sta $aa
+c303:    lda c523+3,x
+c306:    sta $ab
+c308:    rts
+c309:    lda #$00
+c30b:    sta c503-1,x
+c30e:    rts
+c30f:    lda $aa
+c311:    sta c523,x
+c314:    lda $ab
+c316:    sta c523+3,x
+c319:    rts
+c31a:    sta c52b+4
+c31d:    lda c503+2,x
+c320:    bne c32d
+c322:    lda #$01
+c324:    sta c503+2,x
+c327:    lda c52b+4
+c32a:    sta c51b+5,x
+c32d:    dec c51b+5,x
+c330:    lda c51b+5,x
+c333:    beq c340
+c335:    lda c523+6,x
+c338:    sta $aa
+c33a:    lda c52b+1,x
+c33d:    sta $ab
+c33f:    rts
+c340:    lda #$00
+c342:    sta c503+2,x
+c345:    rts
+c346:    lda $aa
+c348:    sta c523+6,x
+c34b:    lda $ab
+c34d:    sta c52b+1,x
+c350:    rts
+c351:    sta c503+5,x
+c354:    rts
+c355:    sta c51b-1,x
+c358:    rts
+c359:    sta c4c3-3,x
+c35c:    rts
+c35d:    sta c50b,x
+c360:    rts
+c361:    sta c513+1,x
+c364:    rts
+c365:    cmp #$64
+c367:    bcc c370
+c369:    sec
+c36a:    sbc #$64
+c36c:    sta c16d+1
+c36f:    rts
+c370:    sta c4c3+3,y
+c373:    rts
+c374:    sta c4c3+4,y
+c377:    rts
+c378:    sta c4c3+5,y
+c37b:    rts
+c37c:    sta c4cb-2,y
+c37f:    rts
+c380:    sta c4d3+5,y
+c383:    rts
+c384:    sta c4db+3,y
+c387:    rts
+c388:    sta c4db+1,y
+c38b:    rts
+c38c:    sta c4fb+4,x
+c38f:    rts
+c390:    sta c53c,x
+c393:    rts
+c394:    sta c5b3+3
+c397:    rts
+c398:    sta c5b3+2
+c39b:    rts
+c39c:    clc
+c39d:    adc c503+5,x
+c3a0:    sta c503+5,x
+c3a3:    rts
+c3a4:    clc
+c3a5:    adc c5b3+3
+c3a8:    sta c5b3+3
+c3ab:    rts
+c3ac:    sta c001
+c3af:    rts
+c3b0:    rts
+c3b1:    clc
+c3b2:    adc c4db,y
+c3b5:    sta c4db,y
+c3b8:    sta c4f3,x
+c3bb:    rts
+c3bc:    lda c4db,x
+c3bf:    cmp c4f3,y
+c3c2:    bne c3cc
+c3c4:    lda c4db+2,x
+c3c7:    cmp c4db+1,x
+c3ca:    bcc c3bb
+c3cc:    lda c4f3+6,y
+c3cf:    cmp #$01
+c3d1:    beq c3dd
+c3d3:    cmp #$02
+c3d5:    beq c3dd
+c3d7:    jsr c3fc
+c3da:    jmp c3e0
+c3dd:    jsr c411
+c3e0:    lda c4f3+3,y
+c3e3:    clc
+c3e4:    adc #$01
+c3e6:    cmp c53c,y
+c3e9:    bcc c3f8
+c3eb:    lda c4f3+6,y
+c3ee:    clc
+c3ef:    adc #$01
+c3f1:    and #$03
+c3f3:    sta c4f3+6,y
+c3f6:    lda #$00
+c3f8:    sta c4f3+3,y
+c3fb:    rts
+c3fc:    lda c4c3+1,x
+c3ff:    clc
+c400:    adc c4db+3,x
+c403:    sta c4c3+1,x
+c406:    sta c59f,x
+c409:    lda c4c3,x
+c40c:    adc #$00
+c40e:    jmp c423
+c411:    lda c4c3+1,x
+c414:    sec
+c415:    sbc c4db+3,x
+c418:    sta c4c3+1,x
+c41b:    sta c59f,x
+c41e:    lda c4c3,x
+c421:    sbc #$00
+c423:    sta c4c3,x
+c426:    sta c5a3-3,x
+c429:    rts
+c42a:    cmp #$01
+c42c:    bne c464
+c42e:    lda c4d3+6,x
+c431:    cmp c4c3,x
+c434:    bcc c452
+c436:    bne c440
+c438:    lda c4db-1,x
+c43b:    cmp c4c3+1,x
+c43e:    bcc c452
+c440:    lda c4c3+1,x
+c443:    clc
+c444:    adc c50b,y
+c447:    sta c4c3+1,x
+c44a:    bcc c44f
+c44c:    inc c4c3,x
+c44f:    jmp c46d
+c452:    lda c4c3+1,x
+c455:    sec
+c456:    sbc c50b,y
+c459:    sta c4c3+1,x
+c45c:    bcs c461
+c45e:    dec c4c3,x
+c461:    jmp c46d
+c464:    cmp #$03
+c466:    beq c452
+c468:    cmp #$04
+c46a:    beq c440
+c46c:    rts
+c46d:    lda c4c3,x
+c470:    sta c5a3-3,x
+c473:    lda c4c3+1,x
+c476:    sta c59f,x
+c479:    rts
+c47a:    lda c4f3-3,y
+c47d:    and #$01
+c47f:    bne c46d
+c481:    lda c4c3,x
+c484:    lsr a
+c485:    sta c5a3-3,x
+c488:    lda c4c3+1,x
+c48b:    ror a
+c48c:    jmp c476
+c48f:    lda $aa
+c491:    clc
+c492:    adc #$02
+c494:    sta $aa
+c496:    bcc c49a
+c498:    inc $ab
+c49a:    rts
+c49b:    lda c5a3-2,x
+c49e:    clc
+c49f:    adc c51b-1,y
+c4a2:    sta c5a3-2,x
+c4a5:    bcc c4aa
+c4a7:    inc c5a3-1,x
+c4aa:    rts
+c4ab:    lda c5a3-2,x
+c4ae:    sec
+c4af:    sbc c51b-1,y
+c4b2:    sta c5a3-2,x
+c4b5:    bcs c4aa
+c4b7:    dec c5a3-1,x
+c4ba:    rts
+
+        org $4000
+      ;  include "ben_daglish_data.vasm"        
+
+c4bb:	dc.b $08,$06,$00,$00,$08,$00,$00,$00
+c4c3:	dc.b $03,$48,$41,$00,$00,$00,$00,$06
+c4cb:	dc.b $27,$41,$00,$00,$00,$00,$21,$02
+c4d3:	dc.b $41,$00,$00,$00,$00,$00,$00,$00
+c4db:	dc.b $01,$00,$73,$02,$00,$00,$00,$00
+c4e3:	dc.b $00,$00,$dc,$00,$00,$00,$00,$1e
+c4eb:	dc.b $73,$14,$01,$01,$01,$00,$00,$00
+c4f3:	dc.b $01,$00,$00,$03,$00,$02,$00,$00
+c4fb:	dc.b $00,$00,$00,$01,$a6,$ff,$86,$00
+c503:	dc.b $01,$00,$00,$00,$00,$00,$00,$00
+c50b:	dc.b $00,$00,$00,$5f,$1f,$5f,$41,$41
+c513:	dc.b $41,$00,$08,$03,$ff,$1a,$cc,$10
+c51b:	dc.b $00,$2b,$00,$17,$00,$00,$00,$00
+c523:	dc.b $00,$45,$b2,$8f,$c9,$8f,$08,$2d
+c52b:	dc.b $96,$8f,$ca,$8f,$3d,$00,$06,$27
+c533:	dc.b $1d,$55,$41
+c536:   ; $c5,$c9,$cb  ,$eb,$4d,$7d
+        dc.b >c5cb
+        dc.b $00
+        dc.b $00
+        dc.b <c5cb
+        dc.b $00
+        dc.b $00
+c53c:	dc.b $04,$02,$03,$00,$07,$0e,$41
+c543:	dc.b $21,$11,$81,$51,$83,$68,$8b,$39
+c54b:	dc.b $93,$80,$9c,$45,$a5,$90,$af,$69
+c553:	dc.b $b9,$d7,$c4,$e3,$d0,$99,$dd,$00
+c55b:	dc.b $ea,$25,$f8,$10 
+;
+; Command dispatch table
+; 32 entries, 31 accessible commands
+; Size: $40 (64 bytes)
+;
+cmd_table:
+c55f:
+        dc.w    c2d3    ; $01 - Set volume/filter mode
+        dc.w    c2db    ; $02 - Set attack/decay
+        dc.w    c2d7    ; $03 - Set waveform/control
+        dc.w    c361    ; $04 - Set initial pulse width
+        dc.w    c365    ; $05 - Set gate/waveform timing
+        dc.w    c374    ; $06 - Set effect timing period
+        dc.w    c378    ; $07 - Set waveform effect
+        dc.w    c37c    ; $08 - Set secondary effect
+        dc.w    c388    ; $09 - Set effect activation delay
+        dc.w    c2df    ; $0a - Set sustain/release
+        dc.w    c384    ; $0b - Set frequency modulation step
+        dc.w    c359    ; $0c - Set frequency increment
+        dc.w    c35d    ; $0d - Set frequency slide speed
+        dc.w    c355    ; $0e - Set pulse-width modulation step
+        dc.w    c380    ; $0f - Set frequency slide mode
+        dc.w    c2e3    ; $10 - Repeat loop 1
+        dc.w    c30f    ; $11 - Save loop 1 pointer
+        dc.w    c31a    ; $12 - Repeat loop 2
+        dc.w    c346    ; $13 - Save loop 2 pointer
+        dc.w    c351    ; $14 - Set note transposition
+        dc.w    c38c    ; $15 - Set pulse-width limits
+        dc.w    c390    ; $16 - Set frequency modulation period
+        dc.w    c394    ; $17 - Set filter resonance/routing
+        dc.w    c398    ; $18 - Set filter cutoff high
+        dc.w    c3b1    ; $19 - Add note extension
+        dc.w    c39c    ; $1a - Add note transposition
+        dc.w    c3a4    ; $1b - Add filter resonance/routing
+        dc.w    c3ac    ; $1c - Set global variable ($c001)
+        dc.w    c3b0    ; $1d - NOP (reserved)
+        dc.w    c3b0    ; $1e - NOP (reserved)
+        dc.w    c3b0    ; $1f - NOP (reserved)
+        dc.w    c3b0    ; $20 - NOP (unreachable)
+; END of Command dispatch table
+; cmd_table_end:
+        ; ifne    cmd_table_end-cmd_table-64
+        ; fail    "Invalid command table size"
+        ; endc
+c59f:   dc.b $48,$03,$30,$07
+c5a3:	dc.b $41,$ff,$5f,$27,$06,$00,$08,$41
+c5ab:	dc.b $1a,$1f,$02,$21,$dd,$06,$41,$cc
+c5b3:	dc.b $5f,$00,$3c,$82,$1f,$00,$20,$20
+c5bb:	dc.b $66,$03,$70,$05,$01,$0f,$15,$a6
+c5c3:	dc.b $03,$41,$02,$ff,$0a,$5f,$0e,$10
+c5cb:	dc.b $0b,$02,$16,$04,$98,$34,$19,$08
+c5d3:	dc.b $96,$90,$19,$01,$98,$90,$19,$01
+c5db:	dc.b $94,$90,$19,$01,$93,$20,$19,$03
+c5e3:	dc.b $98,$90,$19,$01,$94,$90,$19,$01
+c5eb:	dc.b $93,$90,$19,$01,$9b,$90,$19,$01
+c5f3:	dc.b $91,$90,$19,$01,$96,$90,$19,$01
+c5fb:	dc.b $93,$8f,$19,$01,$00,$01,$1c,$03
+c603:	dc.b $98,$80,$19,$07,$02,$11,$04,$08
+c60b:	dc.b $16,$02,$bf,$28,$1c,$07,$0b,$78
+c613:	dc.b $0e,$0a,$bf,$0a,$c1,$0a,$c3,$1e
+c61b:	dc.b $bf,$1e,$bf,$1e,$c4,$1e,$c3,$3c
+c623:	dc.b $c3,$28,$c3,$0a,$c1,$0a,$bf,$28
+c62b:	dc.b $be,$0a,$bc,$0a,$bb,$78,$bc,$28
+c633:	dc.b $bc,$0a,$ba,$0a,$b7,$1e,$b7,$1e
+c63b:	dc.b $bc,$1e,$b3,$1e,$b7,$1e,$b9,$1e
+c643:	dc.b $ba,$28,$ba,$0a,$b8,$0a,$ba,$28
+c64b:	dc.b $bc,$0a,$bf,$0a,$be,$78,$c3,$28
+c653:	dc.b $1c,$0b,$c3,$0a,$1c,$08,$c4,$0a
+c65b:	dc.b $c6,$1e,$c3,$1e,$c8,$1e,$c8,$1e
+c663:	dc.b $c6,$1e,$c3,$1e,$c5,$28,$c5,$0a
+c66b:	dc.b $c8,$0a,$c8,$28,$c6,$0a,$c3,$0a
+c673:	dc.b $c1,$78,$c3,$28,$c3,$0a,$c4,$0a
+c67b:	dc.b $c6,$1e,$c3,$1e,$c8,$1e,$c8,$1e
+c683:	dc.b $c6,$1e,$c3,$1e,$c5,$28,$c5,$0a
+c68b:	dc.b $c8,$0a,$c8,$28,$c6,$0a,$1c,$05
+c693:	dc.b $c3,$0a,$1c,$03,$c1,$5a,$03,$11
+c69b:	dc.b $02,$1f,$ba,$1e,$1c,$09,$bc,$14
+c6a3:	dc.b $be,$1e,$ba,$0a,$bc,$14,$be,$1e
+c6ab:	dc.b $ba,$0a,$bc,$14,$be,$14,$ba,$14
+c6b3:	dc.b $bc,$28,$bc,$0a,$be,$0a,$bf,$14
+c6bb:	dc.b $be,$14,$bc,$14,$b8,$1e,$bc,$14
+c6c3:	dc.b $b7,$50,$11,$01,$bc,$0a,$ba,$0a
+c6cb:	dc.b $10,$02,$ba,$0a,$bc,$14,$be,$1e
+c6d3:	dc.b $ba,$0a,$bc,$14,$be,$1e,$c1,$0a
+c6db:	dc.b $bf,$14,$be,$14,$bc,$14,$bc,$28
+c6e3:	dc.b $bc,$0a,$be,$0a,$bf,$14,$be,$14
+c6eb:	dc.b $bc,$14,$bc,$3c,$be,$3c,$ba,$3c
+c6f3:	dc.b $1c,$0a,$02,$df,$03,$41,$04,$00
+c6fb:	dc.b $0e,$01,$d4,$80,$19,$01,$02,$5f
+c703:	dc.b $13,$00,$b7,$18,$0e,$05,$0b,$3c
+c70b:	dc.b $16,$02,$0e,$50,$15,$c8,$ba,$18
+c713:	dc.b $bc,$20,$bb,$10,$11,$00,$bc,$20
+c71b:	dc.b $ba,$08,$b7,$08,$b8,$20,$bb,$10
+c723:	dc.b $10,$02,$bc,$18,$bf,$08,$be,$08
+c72b:	dc.b $bf,$08,$bc,$20,$bb,$10,$12,$02
+c733:	dc.b $1c,$0e,$13,$00,$c3,$18,$c6,$18
+c73b:	dc.b $c4,$20,$c1,$10,$11,$00,$c3,$20
+c743:	dc.b $c3,$08,$c6,$08,$bc,$20,$be,$10
+c74b:	dc.b $10,$02,$bf,$18,$bf,$08,$c1,$08
+c753:	dc.b $c3,$08,$c4,$20,$c1,$10,$12,$02
+c75b:	dc.b $11,$01,$bf,$18,$be,$18,$bc,$30
+c763:	dc.b $10,$02,$11,$01,$02,$df,$0a,$2a
+c76b:	dc.b $03,$11,$d4,$80,$19,$01,$1c,$0f
+c773:	dc.b $0d,$1e,$07,$09,$0f,$03,$10,$04
+c77b:	dc.b $11,$01,$02,$19,$0a,$00,$c1,$08
+c783:	dc.b $1c,$12,$07,$00,$0d,$ff,$c1,$08
+c78b:	dc.b $1c,$12,$c1,$08,$1c,$12,$be,$08
+c793:	dc.b $1c,$12,$be,$08,$1c,$12,$be,$08
+c79b:	dc.b $1c,$12,$bc,$10,$1c,$12,$b9,$10
+c7a3:	dc.b $1c,$10,$b7,$10,$1c,$10,$10,$08
+c7ab:	dc.b $03,$41,$02,$2c,$0a,$5f,$ad,$c0
+c7b3:	dc.b $1c,$10,$0f,$00,$0b,$0a,$16,$04
+c7bb:	dc.b $04,$00,$0e,$14,$af,$c0,$1c,$10
+c7c3:	dc.b $11,$00,$b4,$60,$1c,$10,$b0,$60
+c7cb:	dc.b $1c,$10,$10,$02,$03,$11,$02,$08
+c7d3:	dc.b $0a,$0e,$11,$00,$b0,$ff,$b7,$10
+c7db:	dc.b $0b,$00,$07,$09,$b7,$08,$b7,$08
+c7e3:	dc.b $b7,$08,$b7,$08,$b7,$10,$b7,$10
+c7eb:	dc.b $b7,$10,$10,$14,$11,$00,$b7,$10
+c7f3:	dc.b $b7,$08,$b7,$08,$10,$0c,$03,$21
+c7fb:	dc.b $02,$1a,$0a,$2c,$0b,$14,$16,$03
+c803:	dc.b $b8,$10,$07,$00,$b8,$08,$ba,$08
+c80b:	dc.b $bc,$08,$ba,$08,$b8,$10,$ba,$10
+c813:	dc.b $b7,$10,$b3,$10,$b7,$10,$b8,$10
+c81b:	dc.b $b8,$08,$ba,$08,$bc,$08,$ba,$08
+c823:	dc.b $b8,$10,$ba,$20,$b3,$20,$b8,$10
+c82b:	dc.b $b8,$08,$ba,$08,$bc,$08,$ba,$08
+c833:	dc.b $b8,$10,$ba,$10,$bf,$10,$c3,$10
+c83b:	dc.b $c3,$10,$c1,$08,$be,$08,$bc,$10
+c843:	dc.b $b8,$10,$b8,$10,$b7,$40,$02,$1f
+c84b:	dc.b $11,$00,$9f,$40,$9d,$40,$10,$04
+c853:	dc.b $02,$1a,$be,$10,$be,$08,$c0,$08
+c85b:	dc.b $c1,$08,$c0,$08,$be,$10,$c1,$10
+c863:	dc.b $bc,$10,$b9,$10,$bc,$10,$be,$10
+c86b:	dc.b $be,$08,$c0,$08,$c1,$08,$c0,$08
+c873:	dc.b $be,$10,$c1,$20,$c5,$20,$be,$10
+c87b:	dc.b $be,$08,$c0,$08,$c1,$08,$c0,$08
+c883:	dc.b $be,$10,$c1,$10,$c5,$10,$c8,$10
+c88b:	dc.b $c8,$10,$c3,$08,$c1,$08,$be,$10
+c893:	dc.b $c1,$10,$be,$10,$bc,$40,$03,$11
+c89b:	dc.b $02,$08,$0a,$0e,$11,$00,$b0,$ff
+c8a3:	dc.b $b7,$10,$0b,$00,$07,$09,$b7,$08
+c8ab:	dc.b $b7,$08,$b7,$08,$b7,$08,$b7,$10
+c8b3:	dc.b $b7,$10,$b7,$10,$10,$10,$11,$01
+c8bb:	dc.b $03,$11,$02,$19,$0a,$00,$c1,$08
+c8c3:	dc.b $1c,$12,$07,$00,$0f,$03,$0d,$ff
+c8cb:	dc.b $c1,$08,$1c,$12,$c1,$08,$1c,$12
+c8d3:	dc.b $13,$00,$be,$08,$1c,$12,$12,$03
+c8db:	dc.b $bc,$10,$1c,$12,$b9,$10,$1c,$10
+c8e3:	dc.b $b7,$10,$1c,$10,$10,$08,$03,$41
+c8eb:	dc.b $02,$2c,$0a,$5f,$ad,$c0,$0f,$00
+c8f3:	dc.b $0b,$0a,$16,$04,$04,$00,$0e,$14
+c8fb:	dc.b $ad,$c0,$1c,$02,$11,$00,$b2,$60
+c903:	dc.b $b7,$30,$b9,$30,$10,$02,$02,$1a
+c90b:	dc.b $0a,$1f,$04,$08,$1c,$01,$11,$00
+c913:	dc.b $9f,$10,$0b,$dc,$16,$02,$1c,$01
+c91b:	dc.b $9f,$50,$1c,$02,$10,$39,$00,$01
+c923:	dc.b $00,$01,$00,$90,$19,$01,$1c,$03
+c92b:	dc.b $00,$c8,$1c,$01,$00,$c8,$1c,$02
+c933:	dc.b $01,$1f,$17,$82,$18,$3c,$04,$08
+c93b:	dc.b $03,$41,$02,$1a,$0a,$1f,$0b,$dc
+c943:	dc.b $16,$02,$11,$00,$9f,$0f,$1c,$01
+c94b:	dc.b $9f,$55,$1c,$02,$10,$3d,$03,$41
+c953:	dc.b $04,$02,$11,$01,$98,$14,$0b,$0a
+c95b:	dc.b $0e,$14,$98,$0a,$9a,$1e,$9b,$1e
+c963:	dc.b $98,$1e,$94,$1e,$98,$1e,$93,$1e
+c96b:	dc.b $91,$1e,$8f,$14,$8f,$0a,$91,$1e
+c973:	dc.b $93,$1e,$98,$1e,$97,$1e,$93,$5a
+c97b:	dc.b $10,$06,$11,$01,$9b,$14,$9b,$0a
+c983:	dc.b $9d,$1e,$9f,$1e,$9b,$1e,$a0,$1e
+c98b:	dc.b $9d,$1e,$9f,$1e,$9b,$1e,$9d,$14
+c993:	dc.b $9d,$0a,$9f,$1e,$a0,$1e,$9b,$1e
+c99b:	dc.b $9a,$1e,$96,$1e,$98,$1e,$9a,$1e
+c9a3:	dc.b $10,$02,$02,$1f,$96,$78,$98,$78
+c9ab:	dc.b $94,$78,$98,$78,$96,$78,$98,$78
+c9b3:	dc.b $94,$78,$96,$78,$11,$00,$02,$1a
+c9bb:	dc.b $0b,$14,$0e,$32,$98,$08,$98,$08
+c9c3:	dc.b $98,$08,$9b,$08,$9a,$08,$98,$08
+c9cb:	dc.b $94,$10,$91,$10,$93,$10,$10,$0c
+c9d3:	dc.b $11,$00,$9b,$08,$9b,$08,$9b,$08
+c9db:	dc.b $9f,$08,$9d,$08,$9b,$08,$98,$10
+c9e3:	dc.b $94,$10,$96,$10,$10,$08,$11,$01
+c9eb:	dc.b $9b,$18,$9a,$18,$98,$30,$10,$02
+c9f3:	dc.b $a4,$60,$02,$1f,$0a,$5f,$0e,$50
+c9fb:	dc.b $0b,$07,$16,$04,$15,$a6,$a2,$60
+ca03:	dc.b $a0,$60,$9d,$60,$9b,$60,$9d,$60
+ca0b:	dc.b $9a,$60,$9f,$60,$98,$c0,$98,$c0
+ca13:	dc.b $98,$c0,$98,$c0,$9b,$c0,$9b,$c0
+ca1b:	dc.b $9b,$c0,$9b,$c0,$9d,$c0,$9f,$c0
+ca23:	dc.b $11,$00,$a4,$60,$a0,$60,$10,$06
+ca2b:	dc.b $11,$00,$13,$00,$a6,$30,$a2,$30
+ca33:	dc.b $12,$02,$a6,$30,$a2,$30,$9d,$30
+ca3b:	dc.b $9a,$30,$10,$02,$02,$2c,$0e,$0a
+ca43:	dc.b $11,$00,$9d,$3e,$1c,$03,$00,$01
+ca4b:	dc.b $1c,$01,$00,$01,$1c,$05,$9b,$3e
+ca53:	dc.b $1c,$03,$00,$01,$1c,$08,$00,$01
+ca5b:	dc.b $1c,$02,$10,$06,$11,$00,$03,$41
+ca63:	dc.b $02,$2c,$0a,$0e,$9d,$10,$1c,$03
+ca6b:	dc.b $07,$00,$03,$11,$02,$08,$b7,$08
+ca73:	dc.b $1c,$01,$07,$09,$b7,$08,$1c,$05
+ca7b:	dc.b $b7,$10,$b7,$08,$b7,$08,$03,$41
+ca83:	dc.b $02,$2c,$e6,$10,$1c,$03,$07,$00
+ca8b:	dc.b $03,$11,$02,$08,$b7,$08,$1c,$02
+ca93:	dc.b $07,$09,$b7,$08,$1c,$08,$b7,$10
+ca9b:	dc.b $b7,$08,$b7,$08,$10,$04,$1c,$03
+caa3:	dc.b $11,$00,$03,$41,$02,$2c,$0a,$0e
+caab:	dc.b $9f,$10,$07,$00,$03,$11,$02,$08
+cab3:	dc.b $b7,$08,$07,$09,$b7,$08,$b7,$10
+cabb:	dc.b $b7,$08,$b7,$08,$03,$41,$02,$2c
+cac3:	dc.b $9d,$10,$07,$00,$03,$11,$02,$08
+cacb:	dc.b $b7,$08,$07,$09,$b7,$08,$b7,$10
+cad3:	dc.b $b7,$08,$b7,$08,$10,$08,$11,$00
+cadb:	dc.b $03,$41,$02,$1f,$0a,$5f,$9f,$30
+cae3:	dc.b $07,$00,$9d,$30,$10,$06,$9b,$30
+caeb:	dc.b $99,$30,$a0,$30,$a2,$30,$11,$00
+caf3:	dc.b $98,$c0,$10,$04,$11,$00,$9b,$c0
+cafb:	dc.b $10,$04,$11,$00,$9d,$60,$10,$04
+cb03:	dc.b $11,$00,$a2,$60,$9b,$30,$9d,$30
+cb0b:	dc.b $10,$02,$02,$ff,$15,$a6,$16,$04
+cb13:	dc.b $9f,$80,$19,$01,$0e,$10,$0b,$02
+cb1b:	dc.b $16,$04,$11,$00,$93,$00,$19,$03
+cb23:	dc.b $10,$02,$11,$00,$93,$00,$19,$06
+cb2b:	dc.b $10,$03,$00,$01,$03,$41,$02,$ff
+cb33:	dc.b $0a,$5f,$04,$01,$0e,$05,$0b,$02
+cb3b:	dc.b $15,$86,$16,$03,$09,$1e,$8c,$1e
+cb43:	dc.b $19,$05,$02,$cc,$04,$03,$c3,$be
+cb4b:	dc.b $1c,$04,$0e,$2b,$0b,$14,$c1,$64
+cb53:	dc.b $bf,$32,$c4,$c1,$19,$01,$00,$01
+cb5b:	dc.b $1c,$0c,$c1,$c8,$bf,$64,$be,$64
+cb63:	dc.b $bf,$90,$19,$01,$bc,$c8,$be,$64
+cb6b:	dc.b $bf,$32,$be,$c2,$19,$01,$bb,$c8
+cb73:	dc.b $be,$64,$c1,$64,$bf,$90,$19,$01
+cb7b:	dc.b $bc,$b4,$be,$64,$bf,$78,$be,$c7
+cb83:	dc.b $00,$01,$1c,$0d,$bb,$82,$b5,$46
+cb8b:	dc.b $b7,$c8,$ba,$64,$bc,$64,$b9,$c8
+cb93:	dc.b $bc,$c8,$be,$c8,$bc,$64,$ba,$64
+cb9b:	dc.b $bb,$c8,$be,$64,$bb,$64,$bc,$be
+cba3:	dc.b $19,$03,$00,$01,$1c,$05,$00,$01
+cbab:	dc.b $1c,$06,$03,$17,$02,$15,$13,$00
+cbb3:	dc.b $11,$00,$c8,$0a,$0b,$96,$10,$18
+cbbb:	dc.b $11,$00,$cb,$0a,$10,$0c,$11,$00
+cbc3:	dc.b $ca,$0a,$10,$0c,$12,$04,$04,$08
+cbcb:	dc.b $0b,$32,$03,$41,$01,$1f,$17,$04
+cbd3:	dc.b $18,$50,$13,$00,$11,$00,$b7,$0a
+cbdb:	dc.b $10,$03,$11,$00,$b5,$0a,$10,$03
+cbe3:	dc.b $11,$00,$b3,$0a,$10,$03,$11,$00
+cbeb:	dc.b $ae,$0a,$10,$03,$11,$00,$b0,$0a
+cbf3:	dc.b $10,$06,$11,$01,$b3,$0a,$10,$06
+cbfb:	dc.b $11,$00,$b0,$0a,$10,$0c,$11,$00
+cc03:	dc.b $b2,$0a,$10,$0c,$12,$02,$03,$11
+cc0b:	dc.b $02,$1f,$bc,$14,$17,$00,$0b,$3c
+cc13:	dc.b $be,$1e,$ba,$0a,$bc,$14,$be,$1e
+cc1b:	dc.b $ba,$0a,$bc,$14,$be,$14,$ba,$14
+cc23:	dc.b $bc,$28,$bc,$0a,$ba,$0a,$b8,$14
+cc2b:	dc.b $b8,$14,$b8,$14,$b3,$1e,$b3,$14
+cc33:	dc.b $b3,$50,$11,$01,$bc,$0a,$ba,$0a
+cc3b:	dc.b $10,$02,$11,$00,$ba,$0a,$bc,$14
+cc43:	dc.b $be,$1e,$10,$02,$be,$0a,$bf,$14
+cc4b:	dc.b $be,$14,$bc,$14,$bc,$28,$bc,$0a
+cc53:	dc.b $ba,$0a,$b8,$14,$b8,$14,$b8,$14
+cc5b:	dc.b $b8,$3c,$b5,$3c,$b5,$3c,$00,$c0
+cc63:	dc.b $02,$2c,$03,$41,$11,$00,$b3,$08
+cc6b:	dc.b $0e,$64,$15,$c8,$0b,$64,$b3,$08
+cc73:	dc.b $b3,$08,$b7,$08,$b5,$08,$b3,$08
+cc7b:	dc.b $b3,$10,$b5,$10,$b2,$10,$10,$0a
+cc83:	dc.b $02,$19,$11,$00,$ba,$20,$08,$02
+cc8b:	dc.b $06,$04,$b8,$08,$b7,$08,$b3,$10
+cc93:	dc.b $b3,$10,$b2,$10,$10,$08,$11,$00
+cc9b:	dc.b $b3,$08,$b3,$08,$b3,$08,$b2,$08
+cca3:	dc.b $b2,$08,$b2,$08,$13,$00,$b0,$08
+ccab:	dc.b $12,$06,$10,$0a,$11,$00,$b0,$18
+ccb3:	dc.b $b2,$18,$b3,$10,$b5,$10,$b7,$10
+ccbb:	dc.b $b8,$18,$b5,$18,$b7,$10,$b5,$10
+ccc3:	dc.b $b3,$10,$b2,$18,$b5,$18,$b3,$10
+cccb:	dc.b $b2,$10,$b0,$10,$ac,$18,$ae,$18
+ccd3:	dc.b $b0,$10,$b2,$10,$b3,$10,$10,$02
+ccdb:	dc.b $11,$00,$b7,$18,$ba,$18,$b8,$10
+cce3:	dc.b $b5,$10,$b7,$10,$13,$00,$b8,$18
+cceb:	dc.b $b5,$18,$b7,$10,$b5,$10,$b3,$10
+ccf3:	dc.b $12,$02,$b0,$18,$b2,$18,$b3,$10
+ccfb:	dc.b $b7,$10,$b5,$10,$10,$02,$b9,$18
+cd03:	dc.b $06,$02,$ba,$18,$bc,$10,$ba,$10
+cd0b:	dc.b $b9,$10,$ba,$18,$be,$18,$bc,$10
+cd13:	dc.b $ba,$10,$b9,$10,$b7,$18,$b9,$18
+cd1b:	dc.b $bb,$10,$bc,$10,$be,$10,$c0,$18
+cd23:	dc.b $c3,$18,$c2,$10,$c0,$10,$be,$10
+cd2b:	dc.b $11,$00,$bc,$18,$be,$18,$c0,$10
+cd33:	dc.b $c1,$10,$c3,$10,$c4,$18,$bf,$18
+cd3b:	dc.b $bc,$10,$b8,$10,$ba,$10,$10,$04
+cd43:	dc.b $03,$11,$02,$08,$0a,$0e,$11,$00
+cd4b:	dc.b $9f,$ff,$ab,$10,$0b,$00,$07,$09
+cd53:	dc.b $08,$00,$ab,$08,$ab,$08,$ab,$08
+cd5b:	dc.b $ab,$08,$ab,$10,$ab,$10,$ab,$10
+cd63:	dc.b $10,$04,$11,$00,$04,$02,$0e,$c8
+cd6b:	dc.b $15,$ca,$02,$1f,$0a,$2c,$0b,$46
+cd73:	dc.b $16,$03,$ce,$18,$1c,$13,$07,$00
+cd7b:	dc.b $d1,$18,$cd,$10,$cd,$08,$cb,$08
+cd83:	dc.b $ca,$08,$c8,$08,$ca,$18,$ce,$18
+cd8b:	dc.b $cd,$18,$ca,$18,$ce,$10,$1c,$13
+cd93:	dc.b $ce,$08,$1c,$14,$cf,$08,$d1,$08
+cd9b:	dc.b $ce,$08,$ca,$18,$c6,$18,$c5,$10
+cda3:	dc.b $c5,$08,$c6,$08,$c8,$08,$c5,$08
+cdab:	dc.b $c2,$18,$be,$17,$00,$01,$07,$03
+cdb3:	dc.b $03,$41,$1c,$14,$10,$02,$00,$02
+cdbb:	dc.b $00,$fe,$11,$00,$02,$1a,$b5,$10
+cdc3:	dc.b $07,$00,$b5,$08,$b7,$08,$b8,$08
+cdcb:	dc.b $b7,$08,$b5,$10,$b7,$10,$b3,$10
+cdd3:	dc.b $ae,$10,$b0,$10,$b5,$10,$b5,$08
+cddb:	dc.b $b7,$08,$b8,$08,$b7,$08,$b5,$10
+cde3:	dc.b $b7,$20,$ba,$20,$b5,$10,$b5,$08
+cdeb:	dc.b $b7,$08,$b8,$08,$b7,$08,$b5,$10
+cdf3:	dc.b $b7,$10,$ba,$10,$bf,$10,$be,$10
+cdfb:	dc.b $bc,$08,$ba,$08,$b8,$10,$b5,$10
+ce03:	dc.b $b0,$10,$b3,$40,$10,$02,$11,$00
+ce0b:	dc.b $bb,$10,$bb,$08,$bc,$08,$be,$08
+ce13:	dc.b $bc,$08,$bb,$10,$bc,$10,$b9,$10
+ce1b:	dc.b $b5,$10,$b9,$10,$bb,$10,$bb,$08
+ce23:	dc.b $bc,$08,$be,$08,$bc,$08,$bb,$10
+ce2b:	dc.b $bc,$20,$c1,$20,$bb,$10,$bb,$08
+ce33:	dc.b $bc,$08,$be,$08,$bc,$08,$bb,$10
+ce3b:	dc.b $bc,$10,$c1,$10,$c5,$10,$c3,$10
+ce43:	dc.b $be,$08,$bc,$08,$bb,$10,$bc,$10
+ce4b:	dc.b $bb,$10,$b9,$20,$bc,$20,$10,$02
+ce53:	dc.b $02,$2c,$bb,$10,$bb,$08,$bc,$08
+ce5b:	dc.b $be,$10,$bc,$10,$b9,$10,$b5,$10
+ce63:	dc.b $bb,$10,$bb,$08,$bc,$08,$be,$10
+ce6b:	dc.b $bc,$20,$c1,$10,$bb,$10,$bb,$08
+ce73:	dc.b $bc,$08,$be,$10,$bc,$10,$c1,$10
+ce7b:	dc.b $c5,$10,$c3,$08,$be,$08,$bb,$10
+ce83:	dc.b $bc,$08,$bb,$08,$b9,$30,$b7,$10
+ce8b:	dc.b $b7,$08,$b9,$08,$b7,$10,$b5,$10
+ce93:	dc.b $b7,$10,$b5,$10,$b7,$10,$b7,$08
+ce9b:	dc.b $b9,$08,$b7,$10,$b9,$10,$b7,$10
+cea3:	dc.b $b5,$10,$b7,$10,$b7,$08,$b8,$08
+ceab:	dc.b $b7,$10,$b5,$10,$b6,$10,$b5,$10
+ceb3:	dc.b $b3,$08,$b1,$08,$b0,$10,$b3,$10
+cebb:	dc.b $b2,$30,$02,$19,$11,$00,$b0,$18
+cec3:	dc.b $b2,$18,$b3,$10,$b5,$10,$b7,$10
+cecb:	dc.b $b8,$18,$b5,$18,$b7,$10,$b5,$10
+ced3:	dc.b $b3,$10,$b2,$18,$b5,$18,$b3,$10
+cedb:	dc.b $b2,$10,$b0,$10,$ac,$18,$ae,$18
+cee3:	dc.b $b0,$10,$b3,$10,$b2,$0f,$00,$01
+ceeb:	dc.b $14,$0c,$06,$04,$08,$02,$10,$02
+cef3:	dc.b $11,$00,$b7,$18,$ba,$18,$b8,$10
+cefb:	dc.b $b5,$10,$b7,$10,$13,$00,$b8,$18
+cf03:	dc.b $b5,$18,$b7,$10,$b5,$10,$b3,$10
+cf0b:	dc.b $12,$02,$b0,$18,$b2,$18,$b3,$10
+cf13:	dc.b $b7,$10,$b5,$10,$10,$02,$b9,$18
+cf1b:	dc.b $ba,$18,$bc,$10,$ba,$10,$b9,$10
+cf23:	dc.b $13,$00,$ba,$18,$b7,$18,$b9,$10
+cf2b:	dc.b $b7,$10,$b5,$10,$12,$02,$b2,$18
+cf33:	dc.b $b4,$18,$b5,$10,$b9,$10,$bc,$10
+cf3b:	dc.b $11,$00,$be,$18,$bf,$18,$c1,$10
+cf43:	dc.b $bf,$10,$be,$10,$bf,$18,$bc,$18
+cf4b:	dc.b $b9,$10,$ba,$10,$bc,$10,$10,$02
+cf53:	dc.b $11,$00,$03,$11,$0b,$c8,$16,$03
+cf5b:	dc.b $02,$1f,$ca,$18,$08,$00,$cd,$18
+cf63:	dc.b $c9,$18,$c8,$08,$c6,$08,$c5,$08
+cf6b:	dc.b $02,$19,$03,$41,$b7,$18,$08,$02
+cf73:	dc.b $b9,$18,$ba,$10,$bc,$10,$be,$10
+cf7b:	dc.b $10,$02,$15,$8f,$0e,$2b,$02,$cc
+cf83:	dc.b $04,$00,$00,$81,$19,$01,$cf,$bf
+cf8b:	dc.b $1c,$11,$08,$00,$ca,$c0,$cb,$c0
+cf93:	dc.b $c8,$c0,$c6,$c0,$c5,$c0,$c3,$80
+cf9b:	dc.b $19,$01,$01,$0e,$cf,$c0,$01,$0d
+cfa3:	dc.b $ca,$c0,$01,$0c,$cb,$c0,$01,$0b
+cfab:	dc.b $c8,$c0,$01,$0a,$c6,$c0,$01,$09
+cfb3:	dc.b $c5,$c0,$01,$08,$c3,$00,$19,$03
+cfbb:	dc.b $01,$07,$00,$c0,$1c,$15,$01,$06
+cfc3:	dc.b $00,$c0,$01,$05,$00,$c0,$01,$04
+cfcb:	dc.b $00,$c0,$01,$03,$00,$c0,$01,$02
+cfd3:	dc.b $00,$c0,$01,$01,$00,$c0,$01,$00
+cfdb:	dc.b $00,$01,$01,$00,$00,$01,$00,$c0
+cfe3:	dc.b $01,$00,$00,$01,$ff,$e7,$e7,$e7
+cfeb:	dc.b $07,$07,$ff,$ff,$ff,$0f,$0f,$0f
+cff3:	dc.b $0f,$ff,$ff,$ff,$ff,$0f,$0f,$0f
+cffb:	dc.b $0f,$f0,$f0,$f0,$00
