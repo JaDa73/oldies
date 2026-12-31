@@ -5,7 +5,7 @@
 
 FONT_HEIGHT = 40
 FONT_COLUMN_SIZE = 5
-FONT_GLYPH_COUNT = 70
+FONT_GLYPH_COUNT = 75
 
 GLYPH_UPPER_A_INDEX = $00
 GLYPH_UPPER_B_INDEX = $01
@@ -76,7 +76,12 @@ GLYPH_EXCLAMATION_INDEX = $41
 GLYPH_SLASH_INDEX = $42
 GLYPH_LEFT_PARENTHESIS_INDEX = $43
 GLYPH_RIGHT_PARENTHESIS_INDEX = $44
-GLYPH_SPACE_INDEX = $45
+GLYPH_COLON_INDEX = $45
+GLYPH_AAPOSTROPHE_INDEX = $46
+GLYPH_PPLUS_INDEX = $47
+GLYPH_AAND_INDEX = $48
+GLYPH_DASH_INDEX = $49
+GLYPH_SPACE_INDEX = $4a
 
 font_start:
 
@@ -89,7 +94,8 @@ glyph_ptr_lo:
         dc.b <glyph_lower_o,<glyph_lower_p,<glyph_lower_q,<glyph_lower_r,<glyph_lower_s,<glyph_lower_t,<glyph_lower_u,<glyph_lower_v
         dc.b <glyph_lower_w,<glyph_lower_x,<glyph_lower_y,<glyph_lower_z,<glyph_1,<glyph_2,<glyph_3,<glyph_4
         dc.b <glyph_5,<glyph_6,<glyph_7,<glyph_8,<glyph_9,<glyph_0,<glyph_question,<glyph_period
-        dc.b <glyph_comma,<glyph_exclamation,<glyph_slash,<glyph_left_parenthesis,<glyph_right_parenthesis,<glyph_space
+        dc.b <glyph_comma,<glyph_exclamation,<glyph_slash,<glyph_left_parenthesis,<glyph_right_parenthesis,<glyph_colon,<glyph_aapostrophe,<glyph_pplus
+        dc.b <glyph_aand,<glyph_dash,<glyph_space
 
 glyph_ptr_hi:
         dc.b >glyph_upper_A,>glyph_upper_B,>glyph_upper_C,>glyph_upper_D,>glyph_upper_E,>glyph_upper_F,>glyph_upper_G,>glyph_upper_H
@@ -100,14 +106,15 @@ glyph_ptr_hi:
         dc.b >glyph_lower_o,>glyph_lower_p,>glyph_lower_q,>glyph_lower_r,>glyph_lower_s,>glyph_lower_t,>glyph_lower_u,>glyph_lower_v
         dc.b >glyph_lower_w,>glyph_lower_x,>glyph_lower_y,>glyph_lower_z,>glyph_1,>glyph_2,>glyph_3,>glyph_4
         dc.b >glyph_5,>glyph_6,>glyph_7,>glyph_8,>glyph_9,>glyph_0,>glyph_question,>glyph_period
-        dc.b >glyph_comma,>glyph_exclamation,>glyph_slash,>glyph_left_parenthesis,>glyph_right_parenthesis,>glyph_space
+        dc.b >glyph_comma,>glyph_exclamation,>glyph_slash,>glyph_left_parenthesis,>glyph_right_parenthesis,>glyph_colon,>glyph_aapostrophe,>glyph_pplus
+        dc.b >glyph_aand,>glyph_dash,>glyph_space
 
 glyph_width:
         dc.b $18,$17,$17,$17,$17,$16,$19,$18,$0a,$13,$18,$17,$18,$18,$17,$16
         dc.b $19,$18,$17,$18,$18,$18,$19,$18,$15,$18,$16,$16,$14,$16,$15,$10
         dc.b $18,$16,$0a,$0f,$17,$0a,$1a,$16,$16,$16,$16,$12,$13,$0f,$16,$16
         dc.b $19,$15,$16,$14,$0a,$17,$17,$17,$17,$17,$16,$17,$17,$17,$14,$07
-        dc.b $07,$07,$12,$0a,$0a,$08
+        dc.b $07,$07,$12,$0a,$0a,$07,$07,$11,$17,$11,$08
 
 glyph_data:
 
@@ -831,15 +838,15 @@ glyph_lower_v:
 ; Bitmap width: 23
 ; Total width:  25
 ; Original:     125 bytes
-; Compressed:   73 bytes
-; Ratio:        1.71:1
+; Compressed:   70 bytes
+; Ratio:        1.79:1
 ; ----------------------------------------
 glyph_lower_w:
-        dc.b $02,$10,$02,$18,$02,$1e,$06,$1f,$80,$04,$f0,$04,$fc,$0e,$19,$ff
-        dc.b $80,$0e,$10,$7f,$e0,$0e,$00,$0f,$f8,$0e,$10,$03,$e0,$0e,$18,$1f
-        dc.b $00,$06,$1e,$f0,$06,$1f,$80,$04,$f0,$04,$fc,$0e,$19,$ff,$80,$0e
-        dc.b $10,$7f,$e0,$0e,$00,$0f,$f8,$0e,$10,$07,$e0,$0e,$18,$fc,$00,$06
-        dc.b $1f,$80,$06,$18,$00,$02,$10,$22,$00
+        dc.b $02,$10,$02,$18,$02,$1c,$06,$1f,$80,$04,$f0,$04,$fe,$0e,$19,$ff
+        dc.b $c0,$0e,$10,$3f,$f8,$0e,$00,$0f,$c0,$0e,$10,$3c,$00,$06,$1b,$e0
+        dc.b $06,$1e,$00,$06,$1f,$80,$04,$f0,$04,$fe,$0e,$19,$ff,$c0,$0e,$10
+        dc.b $3f,$f8,$0e,$00,$0f,$c0,$0e,$10,$3c,$00,$06,$1b,$e0,$06,$1e,$00
+        dc.b $02,$18,$02,$10,$22,$00
 
 ; ----------------------------------------
 ; Character:    'x'
@@ -956,10 +963,10 @@ glyph_4:
 ; Ratio:        1.72:1
 ; ----------------------------------------
 glyph_5:
-        dc.b $0c,$03,$80,$0c,$07,$e0,$0e,$01,$c7,$f0,$0e,$1f,$87,$98,$0f,$01
-        dc.b $f3,$03,$08,$0f,$3f,$06,$00,$0c,$09,$38,$04,$02,$04,$01,$1c,$01
-        dc.b $1e,$01,$0e,$21,$0f,$0a,$06,$0c,$01,$0e,$0a,$03,$1c,$0d,$1c,$c0
-        dc.b $78,$0f,$18,$01,$ff,$f8,$09,$20,$f0,$0b,$00,$00,$e0,$0c,$3f,$80
+        dc.b $0c,$03,$80,$0c,$07,$e0,$0e,$01,$c7,$f0,$0e,$1f,$87,$98,$0f,$03
+        dc.b $f3,$03,$08,$0f,$7e,$06,$00,$0c,$09,$70,$04,$02,$04,$01,$38,$01
+        dc.b $3c,$01,$1c,$21,$1e,$0a,$06,$0c,$01,$1c,$0a,$03,$1c,$0d,$38,$c0
+        dc.b $78,$0f,$30,$01,$ff,$f8,$09,$40,$f0,$0b,$00,$00,$e0,$0c,$3f,$80
         dc.b $2c,$00,$00
 
 ; ----------------------------------------
@@ -1137,8 +1144,74 @@ glyph_right_parenthesis:
         dc.b $00
 
 ; ----------------------------------------
-; Character:    ' '
+; Character:    ':'
 ; Index:        $45
+; Bitmap width: 5
+; Total width:  7
+; Original:     35 bytes
+; Compressed:   18 bytes
+; Ratio:        1.94:1
+; ----------------------------------------
+glyph_colon:
+        dc.b $0e,$e0,$03,$80,$4f,$01,$f0,$07,$c0,$0f,$00,$e0,$03,$80,$2e,$00
+        dc.b $00,$00
+
+; ----------------------------------------
+; Character:    "'"
+; Index:        $46
+; Bitmap width: 5
+; Total width:  7
+; Original:     35 bytes
+; Compressed:   12 bytes
+; Ratio:        2.92:1
+; ----------------------------------------
+glyph_aapostrophe:
+        dc.b $01,$39,$01,$7f,$01,$7e,$01,$7c,$01,$38,$21,$00
+
+; ----------------------------------------
+; Character:    '+'
+; Index:        $47
+; Bitmap width: 15
+; Total width:  17
+; Original:     85 bytes
+; Compressed:   12 bytes
+; Ratio:        7.08:1
+; ----------------------------------------
+glyph_pplus:
+        dc.b $a6,$01,$80,$46,$7f,$fe,$a6,$01,$80,$26,$00,$00
+
+; ----------------------------------------
+; Character:    '&'
+; Index:        $48
+; Bitmap width: 21
+; Total width:  23
+; Original:     115 bytes
+; Compressed:   89 bytes
+; Ratio:        1.29:1
+; ----------------------------------------
+glyph_aand:
+        dc.b $04,$3e,$0e,$01,$ff,$80,$0f,$03,$83,$07,$e0,$0f,$0f,$e6,$01,$f0
+        dc.b $0f,$1f,$fc,$00,$f8,$09,$30,$78,$0b,$60,$3f,$3c,$0f,$40,$1f,$80
+        dc.b $1c,$0e,$13,$e0,$0c,$07,$60,$31,$f0,$0f,$20,$20,$7c,$04,$0f,$30
+        dc.b $60,$3e,$0c,$0f,$1c,$c0,$0f,$88,$0f,$07,$00,$07,$d8,$0d,$00,$01
+        dc.b $f0,$06,$08,$00,$0c,$03,$f8,$0e,$0c,$0e,$38,$0e,$0f,$f8,$18,$0e
+        dc.b $0c,$00,$10,$0a,$08,$20,$2a,$00,$00
+
+; ----------------------------------------
+; Character:    '-'
+; Index:        $49
+; Bitmap width: 15
+; Total width:  17
+; Original:     85 bytes
+; Compressed:   7 bytes
+; Ratio:        12.14:1
+; ----------------------------------------
+glyph_dash:
+        dc.b $e6,$01,$80,$c0,$26,$00,$00
+
+; ----------------------------------------
+; Character:    ' '
+; Index:        $4a
 ; Bitmap width: 0
 ; Total width:  8
 ; Original:     40 bytes

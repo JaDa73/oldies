@@ -21,6 +21,7 @@
 # Example:
 #
 # python3 cd_rle_font.py font.png -o font.inc --spacing 2 --space-width 8 --preview font_preview.png
+# python3 cd_rle_font_aligned.py "261227_2027_24x40_Font_Hires_more_characters.png" -o font.inc --spacing 1 --space-width 8 --text-file ../scrolltext/scrolltext.txt --text-output scroll_text.enc --preview font_preview.png
 #
 # ------------------------------------------------------------
 
@@ -37,7 +38,7 @@ FONT_CHARS = (
     "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     "abcdefghijklmnopqrstuvwxyz"
     "1234567890"
-    "?.,!/()"
+    "?.,!/():'+&-"
 )
 
 GLYPH_Y_OFFSETS = {
@@ -52,6 +53,11 @@ SPECIAL_NAMES = {
     "/": "slash",
     "(": "left_parenthesis",
     ")": "right_parenthesis",
+    ":": "colon",
+    "'": "aapostrophe",
+    "+": "pplus",
+    "&": "aand",
+    "-": "dash",
     " ": "space",
 }
 

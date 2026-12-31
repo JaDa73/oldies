@@ -96,8 +96,11 @@ spr_l:      include "ong_sprite.inc"
             endr
             dc.b $00
 
+            section spr_low,DATA
+            incbin "build/spr_lower.bin"
+
             section code,text
-start::
+start::    
             jsr $e544
             sei
             ldx #$ff
@@ -218,6 +221,11 @@ scr_irq0:
             lda #(320-7*24)/2+24
             clc
             jsr set_sprites
+            lda #$03
+            sta $dd00
+            lda #$18
+            sta $d018
+            bit $eaea
             lda #(320-2*13)/2+24-7
             sta $d00e
             lda #$33-14-2
@@ -239,6 +247,20 @@ scr_irq0:
             sta $d02e
             lda #$00
             sta $d010
+            lda #$08
+            sta $43f9
+            lda #$07
+            sta $43fa
+            lda #$06
+            sta $43fb
+            lda #$05
+            sta $43fc
+            lda #$04
+            sta $43fd
+            lda #$00
+            sta $43fe
+            lda #$01
+            sta $43ff
 
             IF DEBUG
                 dec $d020
@@ -566,41 +588,192 @@ loop_r:
             jsr timing+6
             ldx #$7b
             stx $d011
-            ldx #$18
-            stx $d018
-            ldx #$d8
-            stx $d016
             ldx #$15
+            stx $d018
+            lda #$18
+            sta $d016
+            ldx #$ee
+            stx $d00d
+            stx $d00f
+            ldx #$58 ;58
+            stx $d00c
+            ldx #$70 ;70
+            stx $d00e
+            bit $ea
+            ldx #$10
             dex
             bne *-1
-            ldx #$3b
+            ldx #$1b
             stx $d011
             ldx #$0a
             stx $d020
             stx $d021
+            ldx #$ff
+            stx $d01c
+            ldx #$06
+            stx $d025
+            ldx #$05
             dex
             bne *-1
+            ldx #($0f00>>6)
+            stx $07fe
+            inx 
+            stx $07ff
+            bit $ea
+            lda #0
+            sta $d020
+            sta $d021
+            ldx #$07
+            dex
+            bne *-1
+vic16_3=$d016            
             bit $eaea
-            nop
-            stx $d020
-            stx $d021
-            ldx #$09
-            dex
-            bne *-1
-; d012 @e4
-            dec $d020
-            inc $d020
-            ; temp
-            lda #$fa
-            cmp $d012
-            bne *-3
-            lda $d011
-            and #$37
-            sta $d011
+            dec vic16_3
+            inc vic16_3
+            jsr timing+5
+            dec vic16_3
+            inc vic16_3
+            jsr timing+5
+            dec vic16_3
+            inc vic16_3
+            jsr timing+5
+            dec vic16_3
+            inc vic16_3
+            bit $ea
+            sty $d024 ;vic16_3
+            stx $d024 ;vic16_3
+            jsr timing+4
+            dec vic16_3
+            inc vic16_3
+            jsr timing+27
+            ldx #$fa
+            stx $d003
+            stx $d005
+            stx $d007
+            stx $d009
+            stx $d00b
+            dec vic16_3
+            inc vic16_3
+            jsr timing+29
+            ldx #$b6 ;6e
+            stx $d002
+            ldx #$9e ;86
+            stx $d004
+            ldx #$86 ;9e
+            stx $d006
+            ldx #$6e ;b6
+            stx $d008
+            dec vic16_3
+            inc vic16_3
+            jsr timing+29
+            ldx #$40
+            stx $d00a
+            ldx #%11100000
+            stx $d010
+            ldx #$9e
+            stx $d024
+            ldx #$b6
+            stx $d024
+            dec vic16_3
+            inc vic16_3
+            jsr timing+15
+            ldx #($ee+21)&$ff
+            stx $d00d
+            stx $d00f            
+            dec vic16_3
+            inc vic16_3
+            jsr timing+7
+            ldx #$02
+            dec vic16_3
+            inc vic16_3
+            stx $dd00
+            stx $d018
+            jsr timing+19
+            ldx #$03
+            stx $d011
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+30
+            ldx #($fa+21)&$ff
+            stx $d005
+            stx $d007
+            stx $d009
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            dec vic16_3
+            inc vic16_3
+            jsr timing+16
+            sty $d024
+            sta $d024
+            jsr timing+12
+            ; dec vic16_3
+            ; inc vic16_3
+            ; jsr timing+12
+            ; dec vic16_3
+            ; inc vic16_3
+
             ldy #$0a*3
             dey
             bne *-1
-            ora #$08
+            lda #$3b
             sta $d011
             jmp r_irq_ack
 
@@ -1069,6 +1242,14 @@ setup:
             cpx #.spr_m_size
             bne .spr_mv_loop
 
+            ldx #0
+            lda #$20
+.clear_screen:            
+            sta $0400+23*40,x
+            inx
+            cpx #$50
+            bne .clear_screen
+
             lda #SID_START_SONG
             jsr SID_INIT
             rts
@@ -1096,5 +1277,5 @@ font_offs_h:
             endr
 ; -------------------------------------------------------------
             include "font.inc"
-scroll_text:
-            incbin "build/scrolltext.bin"
+
+            include "build/scrolltext.bin"
