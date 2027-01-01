@@ -588,7 +588,7 @@ loop_r:
             jsr timing+6
             ldx #$7b
             stx $d011
-            ldx #$15
+            ldx #$18
             stx $d018
             lda #$d8
             sta $d016
@@ -603,7 +603,7 @@ loop_r:
             ldx #$10
             dex
             bne *-1
-            ldx #$1b
+            ldx #$3b
             stx $d011
             ldx #$0a
             stx $d020
@@ -612,20 +612,22 @@ loop_r:
             stx $d01c
             ldx #$06
             stx $d025
-            ldx #$05
-            dex
+            ldy #$05
+            dey
             bne *-1
             ldx #($0f00>>6)
             stx $07fe
+            stx $03fe
             inx 
             stx $07ff
-            bit $ea
-            ldx #0
-            stx $d020
-            stx $d021
-            ldx #$07
+            stx $03ff
+            sty $d020
+            sty $d021
+            ldx #$05
             dex
             bne *-1
+            bit $eaea
+            nop
 vic16_3=$d016            
             bit $eaea
             dec vic16_3
@@ -679,23 +681,22 @@ vic16_3=$d016
             jsr timing+15
             ldx #($ee+21)&$ff
             stx $d00d
-            stx $d00f            
+            stx $d00f           
             dec vic16_3
             inc vic16_3
-            jsr timing+7
+            jsr timing+13
+            lda #$08
+            sta $d018
             lda #$02
             dec vic16_3  
             inc vic16_3
-            bit $dd00
-            bit $d018
-            jsr timing+20
+            jsr timing+15
             ldx #$03
             stx $d011
+            sta $dd00
             dec vic16_3
             inc vic16_3
-            jsr timing+24
-            bit $dd00
-            bit $d018
+            jsr timing+16
             dec vic16_3
             inc vic16_3
             jsr timing+16
@@ -1291,13 +1292,13 @@ setup:
             cpx #.spr_m_size
             bne .spr_mv_loop
 
-            ldx #0
-            lda #$20
-.clear_screen:            
-            sta $0400+23*40,x
-            inx
-            cpx #$50
-            bne .clear_screen
+;             ldx #0
+;             lda #$20
+; .clear_screen:            
+;             sta $0400+23*40,x
+;             inx
+;             cpx #$50
+;             bne .clear_screen
 
             lda #SID_START_SONG
             jsr SID_INIT
