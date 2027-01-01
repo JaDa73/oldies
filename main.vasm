@@ -646,7 +646,7 @@ vic16_3=$d016
             dec vic16_3
             inc vic16_3
             jsr timing+27
-            ldx #$fb
+            ldx #$fa
             stx $d003
             stx $d005
             stx $d007
@@ -693,7 +693,7 @@ vic16_3=$d016
             stx $d011
             dec vic16_3
             inc vic16_3
-            jsr timing+13
+            jsr timing+24
             bit $dd00
             bit $d018
             dec vic16_3
@@ -720,7 +720,7 @@ vic16_3=$d016
             dec vic16_3
             inc vic16_3
             jsr timing+30
-            ldx #($fb+21)&$ff
+            ldx #($fa+21)&$ff
             stx $d005
             stx $d007
             stx $d009
@@ -762,7 +762,7 @@ vic16_3=$d016
             jsr timing+16
             dec vic16_3
             inc vic16_3
-            jsr timing+16
+            jsr timing+14
             dec vic16_3
             inc vic16_3
             jsr timing+14
