@@ -717,7 +717,11 @@ vic16_3=$d016
             jsr timing+16
             dec vic16_3
             inc vic16_3
-            jsr timing+16
+            jsr timing+28
+            ldx #$02
+            stx $43fe
+            ldx #$03
+            stx $43ff
             dec vic16_3
             inc vic16_3
             jsr timing+30
@@ -760,9 +764,17 @@ vic16_3=$d016
             jsr timing+16
             dec vic16_3
             inc vic16_3
-            jsr timing+16
+          
+            jsr timing+34
+            ldx #$09
+            stx $43fc
+            ldx #$0a
+            stx $43fb
+            ldx #$0b
+            stx $43fa
             dec vic16_3
             inc vic16_3
+
             jsr timing+14
             dec vic16_3
             inc vic16_3
