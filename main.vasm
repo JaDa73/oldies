@@ -321,7 +321,7 @@ sc_sp_pt3:  ldy #$3780>>6
 ; } irq_list[];
 
 irq_list:
-            dc.b <scr_irq0, >scr_irq0, $20, $80, $ff,$ff
+            dc.b <scr_irq0, >scr_irq0, $28, $80, $ff,$ff
             dc.b <r_irq_t0, >r_irq_t0, $a6, $00, <hand_sb_0, >hand_sb_0
             dc.b $ff, $ff, $ff
 ; -------------------------------------------------------------
@@ -590,7 +590,7 @@ loop_r:
             stx $d011
             ldx #$15
             stx $d018
-            lda #$18
+            lda #$d8
             sta $d016
             ldx #$ee
             stx $d00d
@@ -620,9 +620,9 @@ loop_r:
             inx 
             stx $07ff
             bit $ea
-            lda #0
-            sta $d020
-            sta $d021
+            ldx #0
+            stx $d020
+            stx $d021
             ldx #$07
             dex
             bne *-1
@@ -640,13 +640,13 @@ vic16_3=$d016
             dec vic16_3
             inc vic16_3
             bit $ea
-            sty $d024 ;vic16_3
-            stx $d024 ;vic16_3
+            sty vic16_3
+            sta vic16_3
             jsr timing+4
             dec vic16_3
             inc vic16_3
             jsr timing+27
-            ldx #$fa
+            ldx #$fb
             stx $d003
             stx $d005
             stx $d007
@@ -683,17 +683,19 @@ vic16_3=$d016
             dec vic16_3
             inc vic16_3
             jsr timing+7
-            ldx #$02
-            dec vic16_3
+            lda #$02
+            dec vic16_3  
             inc vic16_3
-            stx $dd00
-            stx $d018
-            jsr timing+19
+            bit $dd00
+            bit $d018
+            jsr timing+20
             ldx #$03
             stx $d011
             dec vic16_3
             inc vic16_3
-            jsr timing+16
+            jsr timing+13
+            bit $dd00
+            bit $d018
             dec vic16_3
             inc vic16_3
             jsr timing+16
@@ -718,7 +720,7 @@ vic16_3=$d016
             dec vic16_3
             inc vic16_3
             jsr timing+30
-            ldx #($fa+21)&$ff
+            ldx #($fb+21)&$ff
             stx $d005
             stx $d007
             stx $d009
@@ -761,20 +763,67 @@ vic16_3=$d016
             dec vic16_3
             inc vic16_3
             jsr timing+16
-            sty $d024
-            sta $d024
-            jsr timing+12
+            dec vic16_3
+            inc vic16_3
+            jsr timing+14
+            dec vic16_3
+            inc vic16_3
+            jsr timing+14
+            dec vic16_3
+            inc vic16_3
+            jsr timing+14
+            dec vic16_3
+            inc vic16_3
+            jsr timing+14
+            dec vic16_3
+            inc vic16_3
+            jsr timing+14
+            dec vic16_3
+            inc vic16_3
+            jsr timing+14
+            dec vic16_3
+            inc vic16_3
+            jsr timing+14
+            dec vic16_3
+            inc vic16_3
+            jsr timing+14
+            dec vic16_3
+            inc vic16_3
+            ; jsr timing+8
             ; dec vic16_3
             ; inc vic16_3
-            ; jsr timing+12
+            ; jsr timing+8
+            ; dec vic16_3
+            ; inc vic16_3
+            ; jsr timing+8
+            ; dec vic16_3
+            ; inc vic16_3
+            ; jsr timing+8
+            ; dec vic16_3
+            ; inc vic16_3
+            ; jsr timing+8
+            ; dec vic16_3
+            ; inc vic16_3
+            ; jsr timing+8
+            ; dec vic16_3
+            ; inc vic16_3
+            ; jsr timing+8
+            ; dec vic16_3
+            ; inc vic16_3
+            ; jsr timing+8
+            ; dec vic16_3
+            ; inc vic16_3
+            ; jsr timing+8
+            ; dec vic16_3
+            ; inc vic16_3
+            ; jsr timing+8
             ; dec vic16_3
             ; inc vic16_3
 
-            ldy #$0a*3
-            dey
-            bne *-1
             lda #$3b
             sta $d011
+            lda #$00
+            sta $d015
             jmp r_irq_ack
 
 set_new_sprite:
