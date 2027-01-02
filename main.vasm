@@ -306,7 +306,9 @@ sc_sp_pt3:  ldy #$3780>>6
             lda #$00
             sta $d017
             sta $d01d
+            bit $eaea
             lda #$05
+            sta $d02b
             sta $d02c
             sta $d02d
             sta $d02e
@@ -657,13 +659,14 @@ vic16_3=$d016
             dec vic16_3
             inc vic16_3
             jsr timing+29
-            ldx #$b6 ;6e
+offs=2            
+            ldx #$b6+offs ;6e
             stx $d002
-            ldx #$9e ;86
+            ldx #$9e+offs ;86
             stx $d004
-            ldx #$86 ;9e
+            ldx #$86+offs ;9e
             stx $d006
-            ldx #$6e ;b6
+            ldx #$6e+offs ;b6
             stx $d008
             dec vic16_3
             inc vic16_3
