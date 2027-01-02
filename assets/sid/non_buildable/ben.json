@@ -1,0 +1,32 @@
+
+{
+    "format": "PSID",
+    "version": 2,
+    "input": "ben.prg",
+    "input_format": "prg",
+    "output": "Trap_IPC.sid",
+    "load_address": "0x1000",
+    "init_address": "0x1002",
+    "play_address": "0x100d",
+    "songs": 1,
+    "start_song": 1,
+    "speed": "0x00000000",
+    "name": "Trap",
+    "author": "Ben Daglish(IPC modified)",
+    "released": "2026",
+    "flags": {
+        "mus": false,
+        "psid_specific": false,
+        "basic": false,
+        "clock": "PAL",
+        "sid_model": "6581",
+        "second_sid_model": "UNKNOWN",
+        "third_sid_model": "UNKNOWN"
+    },
+    "relocation": {
+        "start_page": "0x00",
+        "page_length": "0x00"
+    },
+    "second_sid_address": "0x0000",
+    "third_sid_address": "0x0000"
+}

@@ -55,37 +55,35 @@ dt_pt21_h:      ds.b    1
 dt_pt22:
 dt_pt22_l:      ds.b    1
 dt_pt22_h:      ds.b    1
-
 ; ------------------------------
 yr0:            ds.b    1
 yr1:            ds.b    1
-
+sin_cnt:        ds.b    1
+tmp_var:        ds.b    1
+; ------------------------------
+; INCLUDE SECTION
+; ------------------------------
             section gfxmap,DATA
-bmap:
-            incbin "build/320x200.prg",2,($12*$140)
+bmap:       incbin "build/320x200.prg",2,($12*$140)
 
             section gfxmap_low,DATA
             incbin "build/320x200.prg",2+($17*$140),(2*$140)
 
             section gfxscr,DATA
-smap:
-            incbin "build/320x200.prg",8002,1000
+smap:       incbin "build/320x200.prg",8002,1000
 
             section gfxcol,DATA
-cmap:
-            incbin "build/320x200.prg",9002,1000
+cmap:       incbin "build/320x200.prg",9002,1000
 
             section spr_hand,DATA
-spr_m:
-            incbin "build/spr_m.bin"
+spr_m:      incbin "build/spr_m.bin"
 spr_m_end:
             section sid,DATA
-            include "include/sid.inc"
-            incbin "build/sid.bin"
+            include "include/Old_Molly_V100.inc"
+            incbin "build/Old_Molly_V100.bin"
 
             section spr_logo,DATA
 spr_l:      include "ong_sprite.inc"
-
             dc.b %11111000,%11111000,$00
             rept 12
                 dc.b %01110000,%01110000,$00
@@ -99,7 +97,20 @@ spr_l:      include "ong_sprite.inc"
             section spr_low,DATA
             incbin "build/spr_lower.bin"
 
+            section sinlut,DATA
+sinlut:     include "include/sinlut.inc"
+sinlut2:    include "include/sinlut2.inc"
+
+            section font,DATA
+            include "font.inc"
+
+            section scr_text,DATA
+            include "build/scrolltext.bin"
+; ------------------------------
+; END OF INCLUDE SECTION
+; ------------------------------
             section code,text
+; MAIN
 start::    
             jsr $e544
             sei
@@ -214,11 +225,16 @@ r_irq_t1:
             cmp $d012
             beq *+2
             jmp (irq_ptr_t)
-
 scr_irq0:
+            lda #0
+            sta tmp_var
+            ldx sin_cnt
+            lda sinlut,x
+            pha
+            clc
+            adc #(320-7*24)/2+24
             ldy #$33-14
             ldx #>$0200<<2
-            lda #(320-7*24)/2+24
             clc
             jsr set_sprites
             lda #$03
@@ -226,15 +242,25 @@ scr_irq0:
             lda #$18
             sta $d018
             bit $eaea
-            lda #(320-2*13)/2+24-7
+
+            lda sin_cnt
+            and #$1f
+            tax
+            pla
+            clc
+            adc sinlut2,x
+            adc #(320-2*13)/2+24-7
             sta $d00e
+
+            lda tmp_var
+            and #$7f
+            sta $d010
+
             lda #$33-14-2
             sta $d00f
             lda #$80
             sta $d017
             sta $d01d
-            lda #$00
-            sta $d010
             lda #$7f
             sta $d01c
             lda #$ff
@@ -245,8 +271,6 @@ scr_irq0:
             sta $d026
             lda #$09
             sta $d02e
-            lda #$00
-            sta $d010
             lda #$08
             sta $43f9
             lda #$07
@@ -312,6 +336,11 @@ sc_sp_pt3:  ldy #$3780>>6
             sta $d02c
             sta $d02d
             sta $d02e
+            clc
+            lda sin_cnt
+            adc #1
+            and #$3f
+            sta sin_cnt
             jmp r_irq_ack
 ; struct {
 ;   uint8 6502_$fffe
@@ -625,11 +654,13 @@ loop_r:
             stx $03ff
             sty $d020
             sty $d021
+            inx
+            stx $03fd
             ldx #$05
             dex
             bne *-1
-            bit $eaea
-            nop
+            ; bit $eaea
+            ; nop
 vic16_3=$d016            
             bit $eaea
             dec vic16_3
@@ -694,7 +725,7 @@ offs=2
             dec vic16_3  
             inc vic16_3
             jsr timing+15
-            ldx #$03
+            ldx #$73
             stx $d011
             sta $dd00
             dec vic16_3
@@ -838,6 +869,13 @@ offs=2
             sta $d011
             lda #$00
             sta $d015
+            sta $0ffc
+            sta $0ffd
+            sta $0ffe
+            sta $0fff
+            sta $03fd
+            sta $03fe
+            sta $03ff
             jmp r_irq_ack
 
 set_new_sprite:
@@ -884,6 +922,7 @@ set_sprites:
                 IF REPTN<7
                     inx
                     adc #24
+                    ror tmp_var
                 ENDIF
             endr
             rts
@@ -1339,6 +1378,4 @@ font_offs_h:
                 dc.b >(font_base+1+REPTN*8)
             endr
 ; -------------------------------------------------------------
-            include "font.inc"
 
-            include "build/scrolltext.bin"
